@@ -440,3 +440,68 @@
   .cs-player-btn.cs-download-btn { min-width: 78px; padding: 0 7px; }
   .cs-download-label { font-size: 10px; }
 }
+
+
+/* Hemora Netflix-inspired player presentation (controls and capabilities preserved) */
+.cs-player-container { max-width: 1320px; padding-top: 26px; }
+.cs-player-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.48);
+  background: #05070b;
+}
+.cs-player { aspect-ratio: 16 / 9; object-fit: contain; }
+.cs-player-big-play {
+  background: rgba(37,99,235,.94);
+  box-shadow: 0 8px 30px rgba(37,99,235,.3);
+}
+.cs-player-progress-fill, .cs-player-progress-fill::after { background: #3b82f6; }
+.cs-player-controls {
+  padding: 54px 24px 18px;
+  background: linear-gradient(0deg, rgba(0,0,0,.96), rgba(0,0,0,.68) 58%, transparent);
+}
+.cs-player-btn { border-radius: 9px; }
+.cs-player-btn:hover { background: rgba(255,255,255,.14); }
+.cs-media-heading {
+  max-width: 1180px;
+  margin: 22px auto 0;
+  padding: 22px 24px;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  background: #171c26;
+}
+.cs-media-title { font-size: clamp(21px, 3vw, 30px); font-weight: 750; letter-spacing: -.025em; }
+.cs-media-season {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(59,130,246,.16);
+  color: #93c5fd;
+  font-size: .58em;
+  vertical-align: middle;
+}
+.cs-media-hint { margin-top: 6px; color: var(--color-muted); font-size: 13px; }
+.cs-episode-picker {
+  max-width: 1180px;
+  margin: 18px auto 36px;
+  padding: 22px 24px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  background: #171c26;
+}
+.cs-picker-header { margin-bottom: 16px; }
+.cs-season-tab { border-radius: 8px; }
+.cs-season-tab.active { background: #2563eb; border-color: #2563eb; }
+.cs-episode-option { border-radius: 9px; }
+@media (max-width: 640px) {
+  .cs-player-container { padding: 14px 10px 0; }
+  .cs-player-wrap { border-radius: 9px; }
+  .cs-player-controls { padding: 38px 10px 10px; }
+  .cs-media-heading { margin-top: 14px; padding: 16px; align-items: flex-start; }
+  .cs-media-heading .cs-btn { width: auto; flex: 0 0 auto; }
+  .cs-episode-picker { padding: 16px; margin-top: 14px; }
+}
