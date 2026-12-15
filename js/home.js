@@ -4,6 +4,9 @@ var components = window.CineMind && window.CineMind.components;
 var cfg = window.CineMind && window.CineMind.config;
 
 async function initHome() {
+  // Ask for the movies straight away; the settings file loads alongside, not before.
+  const homepageRequest = api.getHomepage();
+  homepageRequest.catch(() => {});
   await cfg.loadConfig();
 
   const heroContainer = document.getElementById('hero-container');
@@ -16,7 +19,7 @@ async function initHome() {
   try {
     // Render from the homepage response first. Only request separate feeds
     // when the homepage payload does not contain them.
-    const homepageResponse = await api.getHomepage();
+    const homepageResponse = await homepageRequest;
     const homepageData = homepageResponse?.data || {};
     const needsHot = !homepageData.hotMoviesSeries?.movie?.length || !homepageData.hotMoviesSeries?.series?.length;
     const needsTrending = !homepageData.trending?.subjectList?.length;

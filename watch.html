@@ -7,14 +7,23 @@
   <meta name="robots" content="noindex, follow" />
   <title>Watch - Hemora</title>
   <link rel="icon" type="image/svg+xml" href="/assets/hemora-favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#141414" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hemora" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/styles.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/responsive.css?v=mobile-search-visible-3" />
-  <link rel="stylesheet" href="css/player.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/netflix.css?v=3" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css?v=p2" />
+  <link rel="stylesheet" href="css/styles.css?v=p2" />
+  <link rel="stylesheet" href="css/responsive.css?v=p2" />
+  <link rel="stylesheet" href="css/player.css?v=p2" />
+  <link rel="stylesheet" href="css/netflix.css?v=p2" />
 </head>
 <body class="nf-watch">
   <nav class="cs-nav" id="navbar">
@@ -65,11 +74,13 @@
 
   <div id="toast-container" class="cs-toast-container"></div>
 
-  <script src="js/config.js?v=media-routing-1"></script>
-  <script src="js/app.js?v=netflix-2"></script>
-  <script src="js/utils.js?v=media-routing-1"></script>
-  <script src="js/api.js?v=media-routing-1"></script>
-  <script src="js/components.js?v=netflix-1"></script>
-  <script src="js/player.js?v=netflix-2"></script>
+  <script defer src="js/config.js?v=p2"></script>
+  <script defer src="js/app.js?v=p2"></script>
+  <script defer src="js/utils.js?v=p2"></script>
+  <script defer src="js/api.js?v=p2"></script>
+  <script defer src="js/components.js?v=p2"></script>
+  <script defer src="js/offline-db.js?v=p2"></script>
+  <script defer src="js/offline.js?v=p2"></script>
+  <script defer src="js/player.js?v=p2"></script>
 </body>
 </html>

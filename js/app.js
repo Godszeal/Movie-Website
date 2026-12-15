@@ -15,6 +15,81 @@ async function initApp() {
   initSocialLinks();
   initNavScroll();
   initNavSearchLink();
+  initPrefetch();
+  loadOfflineModules();
+  initPwa();
+}
+
+// Pages that do not need the download engine load it once the browser is idle,
+// so it never slows the first paint. It also resumes interrupted downloads.
+function loadOfflineModules() {
+  if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
+  idle(() => {
+    ['js/offline-db.js?v=p2', 'js/offline.js?v=p2'].forEach(src => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      document.head.appendChild(script);
+    });
+  }, { timeout: 4000 });
+}
+
+// Load a title's data as soon as a finger or mouse lands on it, so the page opens instantly.
+function initPrefetch() {
+  const warm = event => {
+    const link = event.target.closest && event.target.closest('a[href*="details.html?id="]');
+    if (!link) return;
+    const id = new URL(link.href, location.href).searchParams.get('id');
+    const api = window.CineMind && window.CineMind.api;
+    if (id && api && api.prefetchTitle) api.prefetchTitle(id);
+  };
+  document.addEventListener('pointerdown', warm, { passive: true });
+  document.addEventListener('mouseover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+}
+
+// App install + offline support.
+let installPrompt = null;
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function initPwa() {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    let registered = false;
+    const register = () => { if (registered) return; registered = true; navigator.serviceWorker.register('/sw.js').catch(() => {}); };
+    if (document.readyState === 'complete') register();
+    else { window.addEventListener('load', register); setTimeout(register, 3000); }
+  }
+  const right = document.querySelector('.cs-nav-right');
+  if (!right || isStandalone()) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'nf-install';
+  button.hidden = true;
+  button.innerHTML = '<i class="fas fa-download"></i><span>Install app</span>';
+  right.prepend(button);
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  if (isIos) button.hidden = false;
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; button.hidden = true; });
+  button.addEventListener('click', async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => {});
+      installPrompt = null;
+      button.hidden = true;
+    } else {
+      const toast = window.CineMind && window.CineMind.components && window.CineMind.components.toast;
+      if (toast) toast('Tap the Share button, then "Add to Home Screen".', 'info', 6000);
+    }
+  });
 }
 
 function initNavSearchLink() {

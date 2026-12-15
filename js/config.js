@@ -14,8 +14,8 @@ async function loadConfig() {
   state.loading = true;
   state.loadPromise = (async () => {
     try {
-      const separator = CONFIG_PATH.includes('?') ? '&' : '?';
-      const response = await fetch(`${CONFIG_PATH}${separator}_config=${Date.now()}`, { cache: 'no-store' });
+      // Served instantly from the service worker / browser cache and refreshed behind the scenes.
+      const response = await fetch(CONFIG_PATH);
       if (!response.ok) {
         throw new Error(`Failed to load config.json: ${response.status} ${response.statusText}`);
       }

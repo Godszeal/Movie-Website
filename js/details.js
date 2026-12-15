@@ -209,11 +209,14 @@ async function setActionBusy(button, busy) {
   }
 }
 
+var lastMedia = null;
+
 async function chooseMediaQuality(subjectId, detailPath, season, episode, title, mode, button) {
   await setActionBusy(button, true);
   components.toast('Checking available qualities…', 'info', 1800);
   try {
     const media = await api.getMedia(subjectId, detailPath, season, episode);
+    lastMedia = media;
     const variants = mode === 'stream'
       ? (utils.getMediaVariants ? utils.getMediaVariants(media, 'stream') : [])
       : (utils.getDownloadVariants ? utils.getDownloadVariants(media) : []);
@@ -251,12 +254,12 @@ async function loadMediaAvailability(subject, title) {
     panel.innerHTML = `
       <div class="cs-section-heading"><h3>Media &amp; Subtitles</h3><span>${isSeries ? `Season ${season} · Episode ${episode}` : 'Movie'}</span></div>
       <div class="cs-media-availability">
-        ${downloadVariants.length ? `<button type="button" id="media-download-btn" class="cs-btn cs-btn-primary cs-media-download"><i class="fas fa-download"></i> Choose Download Quality <small>(${downloadVariants.length})</small></button>` : '<span class="cs-media-unavailable">Download unavailable for this title.</span>'}
+        ${downloadVariants.length ? `<button type="button" id="media-download-btn" class="cs-btn cs-btn-primary cs-media-download"><i class="fas fa-file-arrow-down"></i> Save File to Phone <small>(${downloadVariants.length})</small></button>` : '<span class="cs-media-unavailable">Download unavailable for this title.</span>'}
         <div class="cs-subtitle-list"><strong><i class="fas fa-closed-captioning"></i> Subtitles</strong>
           ${subtitleTracks.length ? subtitleTracks.map(track => { const subtitleUrl = utils.withSubtitleFilename ? utils.withSubtitleFilename(track.url, title, season, episode, track.label || track.language, track.format) : track.url; return `<a class="cs-subtitle-chip" href="${escapeHtml(subtitleUrl)}" download title="Download ${escapeHtml(track.label)} subtitle"><span>${escapeHtml(track.label)}</span><small>${escapeHtml(track.language)}</small><i class="fas fa-download"></i></a>`; }).join('') : '<span class="cs-media-unavailable">No subtitles available.</span>'}
         </div>
       </div>`;
-    panel.querySelector('#media-download-btn')?.addEventListener('click', event => downloadEpisode(currentSubjectId, currentDetailPath, season, episode, event.currentTarget));
+    panel.querySelector('#media-download-btn')?.addEventListener('click', event => downloadFileToPhone(currentSubjectId, currentDetailPath, season, episode, event.currentTarget));
   } catch (err) {
     panel.innerHTML = '<div class="cs-section-heading"><h3>Media &amp; Subtitles</h3></div><div class="cs-media-unavailable">Media availability could not be loaded. You can still use the episode controls above.</div>';
   }
@@ -345,7 +348,26 @@ async function loadEpisodeSubtitles(subject, title, row, season, episode, detail
   }
 }
 
+// "Download": save inside the app so it plays offline (like Netflix / MovieBox).
 async function downloadEpisode(subjectId, detailPath, season, episode, triggerButton) {
+  if (!(window.HemoraOffline && HemoraOffline.supported())) return downloadFileToPhone(subjectId, detailPath, season, episode, triggerButton);
+  const button = triggerButton || document.getElementById('download-movie-btn');
+  const title = utils.getTitle(currentItem) || 'Movie';
+  const selected = await chooseMediaQuality(subjectId, detailPath, season, episode, title, 'download', button);
+  if (!selected) return;
+  try {
+    const result = await HemoraOffline.start({
+      subject: currentItem, subjectId, detailPath, season, episode,
+      quality: selected.quality, rawUrl: selected.rawUrl,
+      subtitles: utils.getSubtitleTracks ? utils.getSubtitleTracks(lastMedia) : []
+    });
+    components.toast(result.already ? 'Already saved. Find it in Downloads.' : `Saving ${selected.quality} to Downloads. Keep Hemora open until it finishes.`, 'success', 3500);
+  } catch (error) {
+    components.toast(error.message || 'Could not start the download.', 'error');
+  }
+}
+
+async function downloadFileToPhone(subjectId, detailPath, season, episode, triggerButton) {
   const button = triggerButton || document.getElementById('download-movie-btn');
   const title = utils.getTitle(currentItem) || `${utils.getSiteName ? utils.getSiteName() : (cfg.get('site.name') || 'CineMind')} Movie`;
   const selected = await chooseMediaQuality(subjectId, detailPath, season, episode, title, 'download', button);

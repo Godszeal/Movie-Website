@@ -229,3 +229,39 @@
 #main-content .cs-details-episodes .cs-episode-play { display: none; }
 #main-content .cs-details-episodes .cs-episode-actions { display: flex; flex-direction: row; gap: 4px; min-width: 0; margin-top: 4px; }
 #main-content .cs-details-episodes .cs-episode-actions .cs-btn { width: auto; min-width: 0; min-height: 36px; padding: 6px 14px 6px 0; border: 0; background: none; color: #aaa; font-size: 12px; font-weight: 500; }
+
+/* ---------- Install button, download chip, Downloads page ---------- */
+.nf-install { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; background: rgba(0,0,0,.35); color: #fff; font: 600 13px inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.nf-install[hidden] { display: none; }
+.nf-install:hover { background: rgba(255,255,255,.15); }
+.nf-dl-pill { position: fixed; z-index: 90; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: #e50914; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.nf-dl-pill[hidden] { display: none; }
+.nf-dl-pill i { animation: nf-bob 1s ease-in-out infinite; }
+@keyframes nf-bob { 50% { transform: translateY(3px); } }
+.nf-watch .nf-dl-pill { display: none; }
+
+.nf-storage { margin: 0 0 18px; }
+.nf-storage p { margin: 6px 0 0; font-size: 12px; color: #808080; }
+.nf-storage-bar, .nf-dl-bar { height: 4px; border-radius: 2px; background: #333; overflow: hidden; }
+.nf-storage-bar i, .nf-dl-bar i { display: block; height: 100%; background: #e50914; transition: width .4s ease; }
+.nf-storage-bar i { background: #46d369; }
+.nf-dl-list { display: flex; flex-direction: column; }
+.nf-dl-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #2a2a2a; }
+.nf-dl-poster { flex: 0 0 auto; width: 84px; aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: #262626; display: grid; place-items: center; color: #666; }
+.nf-dl-poster img { width: 100%; height: 100%; object-fit: cover; }
+.nf-dl-info { flex: 1; min-width: 0; }
+.nf-dl-info h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-dl-info h3 span { font-weight: 400; color: #999; font-size: 13px; }
+.nf-dl-status { margin: 0 0 8px; font-size: 13px; color: #999; }
+.nf-dl-row[data-status="error"] .nf-dl-status { color: #ff6b6b; }
+.nf-dl-actions { display: flex; align-items: center; gap: 6px; }
+.nf-dl-icon { width: 42px; height: 42px; border: 0; border-radius: 50%; background: #2b2b2b; color: #fff; font-size: 15px; cursor: pointer; }
+.nf-dl-icon:hover { background: #3d3d3d; }
+.nf-dl-icon { display: inline-grid; place-items: center; padding: 0; text-decoration: none; }
+.nf-dl-play { background: #fff !important; color: #000 !important; }
+@media (max-width: 768px) {
+  .nf-install span { display: none; }
+  .nf-install { padding: 0; width: 40px; height: 40px; justify-content: center; border: 0; background: none; font-size: 18px; margin-right: 0; }
+  .nf-dl-poster { width: 64px; }
+  .nf-dl-pill { bottom: 14px; }
+}

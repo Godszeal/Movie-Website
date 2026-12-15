@@ -417,6 +417,7 @@ window.CineMind.utils = {
   formatDuration,
   formatRating,
   imageUrl,
+  proxyUrl,
   placeholderImage,
   debounce,
   escapeHtml,
