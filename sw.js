@@ -1,7 +1,7 @@
 /* Hemora service worker: instant page loads, offline shell, and offline movie playback. */
 importScripts('/js/offline-db.js');
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const SHELL_CACHE = 'hemora-shell-' + VERSION;
 const LIB_CACHE = 'hemora-libs-v1';
 const IMG_CACHE = 'hemora-posters-v1';
