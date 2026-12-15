@@ -12,6 +12,7 @@ async function initApp() {
   initMobileMenu();
   initWatchlistNav();
   initFooter();
+  initSocialLinks();
 }
 
 function initSiteIdentity(config) {
@@ -226,3 +227,22 @@ function formatRating(rating) {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
+
+
+function initSocialLinks() {
+  const container = document.getElementById('footer-social');
+  if (!container) return;
+  const social = cfg.get('social') || {};
+  const links = [
+    ['telegram', 'Telegram', 'fa-telegram'],
+    ['whatsapp', 'WhatsApp', 'fa-whatsapp'],
+    ['youtube', 'YouTube', 'fa-youtube'],
+    ['twitter', 'X', 'fa-x-twitter'],
+    ['facebook', 'Facebook', 'fa-facebook-f'],
+    ['instagram', 'Instagram', 'fa-instagram'],
+    ['tiktok', 'TikTok', 'fa-tiktok']
+  ];
+  container.innerHTML = links.filter(([key]) => /^https:\/\//i.test(social[key] || '')).map(([key, label, icon]) =>
+    '<a class="cs-social-link" href="' + escapeHtml(social[key]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '"><i class="fab ' + icon + '"></i><span>' + label + '</span></a>'
+  ).join('');
+}
