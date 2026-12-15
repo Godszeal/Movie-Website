@@ -26,7 +26,7 @@ function loadOfflineModules() {
   if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   idle(() => {
-    ['js/offline-db.js?v=p6', 'js/offline.js?v=p6'].forEach(src => {
+    ['js/offline-db.js?v=p7', 'js/offline.js?v=p7'].forEach(src => {
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
@@ -114,15 +114,17 @@ function initInstallCard() {
     card.setAttribute('aria-label', 'Install Hemora');
     card.innerHTML =
       '<button type="button" class="nf-ic-close" aria-label="Close"><i class="fas fa-xmark"></i></button>' +
-      '<div class="nf-ic-head"><img src="/assets/icons/icon-192.png" alt="" width="52" height="52" /><div><strong>Install Hemora</strong><span>Free. Takes a few seconds.</span></div></div>' +
-      '<ul class="nf-ic-list">' +
-      '<li><i class="fas fa-bolt"></i> Opens instantly, like a real app</li>' +
-      '<li><i class="fas fa-download"></i> Download movies and watch without internet</li>' +
-      '<li><i class="fas fa-bell"></i> Get alerts when new episodes drop</li>' +
-      '<li><i class="fas fa-play"></i> Pick up right where you stopped</li>' +
-      '</ul>' +
-      '<div class="nf-ic-steps" hidden>Tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</div>' +
-      '<div class="nf-ic-actions"><button type="button" class="nf-ic-install">' + (isIos ? 'Show me how' : 'Install app') + '</button><button type="button" class="nf-ic-later">Not now</button></div>';
+      '<div class="nf-ic-top"><img src="/assets/icons/icon-192.png" alt="" width="64" height="64" />' +
+      '<div class="nf-ic-title"><strong>Get the Hemora app</strong><span>Free · No app store needed · Tiny size</span></div></div>' +
+      '<div class="nf-ic-grid">' +
+      '<div><i class="fas fa-bolt"></i><b>Super fast</b><small>Opens in a blink</small></div>' +
+      '<div><i class="fas fa-download"></i><b>Offline</b><small>Watch without data</small></div>' +
+      '<div><i class="fas fa-bell"></i><b>Alerts</b><small>New episode ready</small></div>' +
+      '<div><i class="fas fa-circle-play"></i><b>Resume</b><small>Continue anytime</small></div>' +
+      '</div>' +
+      '<div class="nf-ic-steps" hidden><b>On iPhone:</b> tap the <i class="fas fa-arrow-up-from-bracket"></i> Share button in Safari, then <b>Add to Home Screen</b>.</div>' +
+      '<button type="button" class="nf-ic-install"><i class="fas fa-' + (isIos ? 'circle-info' : 'download') + '"></i> ' + (isIos ? 'Show me how' : 'Install app') + '</button>' +
+      '<button type="button" class="nf-ic-later">Maybe later</button>';
     document.body.appendChild(card);
     requestAnimationFrame(() => card && card.classList.add('show'));
     card.querySelector('.nf-ic-close').addEventListener('click', () => hide(true));
