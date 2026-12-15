@@ -96,8 +96,8 @@ function heroCarousel(items, options) {
           </div>
           <p class="cs-hero-desc">${escapeHtml(description.substring(0, 200))}${description.length > 200 ? '...' : ''}</p>
           <div class="cs-hero-actions">
-            <a href="${href}" class="cs-btn cs-btn-primary"><i class="fas fa-play"></i> Watch Now</a>
-            <a href="${href}" class="cs-btn cs-btn-secondary"><i class="fas fa-info-circle"></i> Details</a>
+            <a href="${href}" class="cs-btn cs-btn-primary"><i class="fas fa-play"></i> Play</a>
+            <a href="${href}" class="cs-btn cs-btn-secondary"><i class="fas fa-info-circle"></i> More Info</a>
           </div>
         </div>
       </div>

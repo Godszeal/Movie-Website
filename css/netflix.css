@@ -1,0 +1,117 @@
+/* Netflix-style layer. Loaded last; remove the <link> to revert the look. */
+:root { --nf-gutter: clamp(16px, 4vw, 60px); --border-radius: 4px; }
+/* config.js writes --border-radius and styles.css sets per-theme radius/shadow, so override on the elements */
+.cs-card-poster, .cs-details-poster img, .cs-media-details-panel, .cs-episode-btn { border-radius: 4px !important; }
+.cs-movie-card, .cs-movie-card:hover { box-shadow: none; border-radius: 4px; }
+
+/* Navigation: overlays the page, turns solid on scroll */
+.cs-nav { position: fixed !important; top: 0; left: 0; right: 0; padding-inline: var(--nf-gutter) !important;
+  border-bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,.8), transparent); transition: background .35s ease; }
+.cs-nav.scrolled, [data-glassmorphism="true"] .cs-nav.scrolled { background: #141414; border-bottom: 0; backdrop-filter: none; }
+.cs-nav-links a { color: #e5e5e5; font-weight: 400; }
+.cs-nav-links a:hover { color: #b3b3b3; }
+.cs-nav-links a.active { color: #fff; font-weight: 700; }
+.cs-nav-links a::after, .cs-nav-links a.active::after { display: none; }
+.cs-search-input { border-radius: 4px !important; }
+
+/* Buttons: white Play, grey More Info */
+.cs-btn { border-radius: 4px; }
+.cs-hero-actions .cs-btn-primary, #watch-now-btn { background: #fff; color: #000; font-weight: 700; }
+.cs-hero-actions .cs-btn-primary:hover, #watch-now-btn:hover { background: rgba(255,255,255,.75); transform: none; }
+.cs-btn-primary:hover { background: var(--color-primary); filter: brightness(1.12); transform: none; }
+.cs-btn-secondary { background: rgba(109,109,110,.7); }
+
+/* Billboard hero */
+.cs-main:has(#hero-container), .cs-main:has(#details-content) { padding-top: 0; }
+.cs-hero { height: 56.25vw; min-height: 520px; max-height: 90vh; }
+.cs-hero-backdrop { background-position: center 20%; }
+.cs-hero-gradient { background:
+  linear-gradient(to top, #141414 0%, rgba(20,20,20,0) 38%),
+  linear-gradient(to right, rgba(0,0,0,.8) 0%, rgba(0,0,0,.35) 45%, transparent 70%); }
+.cs-hero-content { left: var(--nf-gutter); bottom: 22%; max-width: min(520px, 42vw); }
+.cs-hero-title { font-size: clamp(30px, 4.5vw, 68px); line-height: 1.05; letter-spacing: -.02em; }
+.cs-hero-dots { left: auto; right: var(--nf-gutter); transform: none; bottom: 20%; gap: 4px; }
+.cs-hero-dot, .cs-hero-dot.active { width: 14px; height: 2px; border-radius: 0; }
+.cs-hero-dot.active { background: #fff; width: 14px; }
+
+/* Rows: edge-to-edge, pulled up over the billboard */
+#sections-container { position: relative; z-index: 4; margin-top: -7vw; }
+#sections-container .cs-carousel-section { margin-bottom: 2.4vw; }
+#sections-container .cs-section-header, #recommendations-container .cs-section-header { margin-bottom: 4px; }
+#sections-container .cs-section-header { padding: 0 var(--nf-gutter); }
+.cs-carousel-section { position: relative; }
+.cs-carousel-section .cs-section-title { font-size: clamp(16px, 1.5vw, 22px); color: #e5e5e5; }
+.cs-carousel-track { gap: 6px !important; padding: 8px 0 !important; }
+#sections-container .cs-carousel-track { padding-inline: var(--nf-gutter) !important; scroll-padding-inline: var(--nf-gutter); }
+.cs-carousel-section .cs-movie-card { width: clamp(112px, 13.5vw, 230px) !important; }
+.cs-carousel-section .cs-card-info, .cs-carousel-section .cs-badge, .cs-carousel-section .cs-card-rating { display: none; }
+.cs-movie-card:hover .cs-card-poster img { transform: none; }
+.cs-card-play { background: #fff; color: #000; }
+
+/* Top 10 numerals on the trending row */
+[data-section="Trending Now"] .cs-carousel-track { counter-reset: rank; }
+[data-section="Trending Now"] .cs-movie-card:nth-child(-n+10) { counter-increment: rank; display: flex; align-items: flex-end; width: clamp(170px, 19vw, 320px) !important; }
+[data-section="Trending Now"] .cs-movie-card:nth-child(-n+10)::before { content: counter(rank); flex: 1; min-width: 0; text-align: right;
+  margin-right: -.08em; font-size: clamp(110px, 13vw, 220px); font-weight: 800; line-height: .78; letter-spacing: -.09em;
+  color: #141414; -webkit-text-stroke: 3px #777; }
+[data-section="Trending Now"] .cs-movie-card:nth-child(-n+10) .cs-card-poster { flex: 0 0 62%; width: 62%; }
+
+/* Desktop only: hover zoom and full-height side arrows */
+@media (hover: hover) and (min-width: 1025px) {
+  .cs-movie-card { transition: transform .3s ease .15s; }
+  .cs-movie-card:hover { transform: scale(1.12); }
+  .cs-carousel-nav { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+  .cs-carousel-btn { position: absolute; top: 38px; bottom: 8px; height: auto; width: var(--nf-gutter); min-width: 40px;
+    border: 0; border-radius: 0; background: rgba(20,20,20,.6); pointer-events: auto; visibility: hidden; }
+  .cs-carousel-section:hover .cs-carousel-btn, .cs-carousel-btn:focus-visible { visibility: visible; }
+  .cs-carousel-btn:hover { background: rgba(20,20,20,.85); }
+  .cs-carousel-prev { left: 0; }
+  .cs-carousel-next { right: 0; }
+}
+@media (hover: none), (max-width: 1024px) { .cs-carousel-nav { display: none; } }
+
+/* Details: full-bleed backdrop, text on the left */
+.cs-details-hero { min-height: min(90vh, 56.25vw); }
+.cs-details-gradient { background:
+  linear-gradient(to top, #141414 0%, rgba(20,20,20,0) 45%),
+  linear-gradient(to right, rgba(0,0,0,.85) 0%, rgba(0,0,0,.5) 45%, transparent 75%) !important; }
+@media (min-width: 769px) {
+  .cs-details-hero { min-height: max(620px, min(90vh, 56.25vw)); }
+  .cs-details-content { max-width: none; margin: 0; padding: 100px var(--nf-gutter) 40px; }
+  .cs-details-poster { display: none; }
+  .cs-details-info { max-width: 640px; }
+}
+
+/* Footer */
+.cs-footer { border-top: 0; color: #808080; }
+
+/* Phones */
+@media (max-width: 768px) {
+  .cs-nav:not(.scrolled) { background: linear-gradient(to bottom, rgba(0,0,0,.9) 60%, transparent) !important; }
+  .cs-hero { height: 74vh; min-height: 480px; max-height: 720px; }
+  .cs-hero-gradient { background: linear-gradient(to top, #141414 0%, rgba(20,20,20,.55) 30%, transparent 60%); }
+  .cs-hero-content { left: 16px; right: 16px; bottom: 44px; max-width: none; text-align: center; }
+  .cs-hero-meta { justify-content: center; margin-bottom: 14px; }
+  .cs-hero-actions { flex-direction: row; justify-content: center; }
+  .cs-hero-actions .cs-btn { flex: 1; max-width: 180px; padding: 11px; }
+  .cs-hero-dots { bottom: 20px; right: auto; left: 50%; transform: translateX(-50%); }
+  #sections-container { margin-top: 0; }
+  #sections-container .cs-carousel-section { margin-bottom: 18px; }
+  .cs-details-hero { padding-top: 112px; }
+  .cs-details-gradient { background: linear-gradient(to top, #141414 0%, rgba(20,20,20,.85) 50%, rgba(20,20,20,.25) 100%) !important; }
+  .cs-details-actions #watch-now-btn { flex-basis: 100%; }
+}
+
+/* Search: results as a grid */
+#search-results .cs-carousel-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 8px !important; overflow: visible; }
+#search-results .cs-movie-card { width: auto !important; min-width: 0; }
+#search-results .cs-carousel { overflow: visible; }
+#search-suggestions-container .cs-search-box { position: relative !important; top: 0; left: 0; right: 0; }
+@media (max-width: 768px) {
+  #search-results .cs-carousel-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 6px !important; }
+  #search-results .cs-card-rating { display: none; }
+  /* fixed two-line nav: keep page content clear of it */
+  .cs-main { padding-top: 112px; }
+  .cs-main > .cs-page-section, .cs-page-loading, .cs-page-state { padding-top: 12px !important; }
+}
+@media (min-width: 769px) and (max-width: 1024px) { .cs-main:has(#hero-container), .cs-main:has(#details-content) { padding-top: 0; } }

@@ -13,6 +13,15 @@ async function initApp() {
   initWatchlistNav();
   initFooter();
   initSocialLinks();
+  initNavScroll();
+}
+
+function initNavScroll() {
+  const nav = document.querySelector('.cs-nav');
+  if (!nav) return;
+  const update = () => nav.classList.toggle('scrolled', window.scrollY > 10);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 function initSiteIdentity(config) {
