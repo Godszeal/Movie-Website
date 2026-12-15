@@ -5,7 +5,7 @@ var CACHE_TTL = 5 * 60 * 1000;
 
 function buildUrl(endpoint, params) {
   const url = new URL('/api/catalog', window.location.origin);
-  url.searchParams.set('endpoint', String(endpoint || '').replace(/^\\/+/, ''));
+  url.searchParams.set('endpoint', String(endpoint || '').split('/').filter(Boolean).join(''));
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
