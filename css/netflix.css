@@ -328,3 +328,18 @@
 .cs-logo-image, .cs-footer-logo .cs-logo-image { width: auto; height: 26px; }
 .cs-footer-logo .cs-logo-image { height: 30px; }
 @media (max-width: 768px) { .cs-logo-image { width: auto; height: 22px; } }
+
+/* ---------- Install card ---------- */
+.nf-install-card { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1500; max-width: 420px; margin: 0 auto; padding: 18px 18px 16px; border-radius: 14px; background: #1b1b1b; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 16px 50px rgba(0,0,0,.75); color: #fff; transform: translateY(130%); opacity: 0; transition: transform .35s ease, opacity .35s ease; }
+.nf-install-card.show { transform: none; opacity: 1; }
+.nf-ic-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; background: none; color: #9a9a9a; font-size: 16px; cursor: pointer; }
+.nf-ic-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-right: 28px; }
+.nf-ic-head img { border-radius: 12px; flex: none; }
+.nf-ic-head strong { display: block; font-size: 18px; }
+.nf-ic-head span { color: #b3b3b3; font-size: 13px; }
+.nf-ic-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; font-size: 14px; color: #e6e6e6; }
+.nf-ic-list i { width: 22px; color: #2563eb; text-align: center; margin-right: 6px; }
+.nf-ic-steps { margin: 0 0 14px; padding: 12px; border-radius: 8px; background: #262626; font-size: 14px; line-height: 1.5; }
+.nf-ic-actions { display: flex; gap: 10px; }
+.nf-ic-install { flex: 1; padding: 13px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font: 700 15px inherit; font-family: inherit; cursor: pointer; }
+.nf-ic-later { padding: 13px 16px; border: 0; border-radius: 8px; background: #333; color: #fff; font: 600 14px inherit; font-family: inherit; cursor: pointer; }

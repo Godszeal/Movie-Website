@@ -26,7 +26,7 @@ function loadOfflineModules() {
   if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   idle(() => {
-    ['js/offline-db.js?v=p5', 'js/offline.js?v=p5'].forEach(src => {
+    ['js/offline-db.js?v=p6', 'js/offline.js?v=p6'].forEach(src => {
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
@@ -61,6 +61,7 @@ function initPwa() {
     if (document.readyState === 'complete') register();
     else { window.addEventListener('load', register); setTimeout(register, 3000); }
   }
+  initInstallCard();
   const right = document.querySelector('.cs-nav-right');
   if (!right || isStandalone()) return;
   const button = document.createElement('button');
@@ -90,6 +91,60 @@ function initPwa() {
       if (toast) toast('Tap the Share button, then "Add to Home Screen".', 'info', 6000);
     }
   });
+}
+
+// Pop-up card that invites first-time visitors to install the app.
+function initInstallCard() {
+  if (isStandalone() || /watch\.html/.test(location.pathname)) return;
+  const KEY = 'hemora_install_dismissed';
+  try { if (Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 86400000) return; } catch (e) {}
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  let card = null;
+
+  const hide = remember => {
+    if (remember) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+    if (card) { card.classList.remove('show'); const c = card; setTimeout(() => c.remove(), 300); card = null; }
+  };
+
+  const show = () => {
+    if (card || isStandalone()) return;
+    card = document.createElement('div');
+    card.className = 'nf-install-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Install Hemora');
+    card.innerHTML =
+      '<button type="button" class="nf-ic-close" aria-label="Close"><i class="fas fa-xmark"></i></button>' +
+      '<div class="nf-ic-head"><img src="/assets/icons/icon-192.png" alt="" width="52" height="52" /><div><strong>Install Hemora</strong><span>Free. Takes a few seconds.</span></div></div>' +
+      '<ul class="nf-ic-list">' +
+      '<li><i class="fas fa-bolt"></i> Opens instantly, like a real app</li>' +
+      '<li><i class="fas fa-download"></i> Download movies and watch without internet</li>' +
+      '<li><i class="fas fa-bell"></i> Get alerts when new episodes drop</li>' +
+      '<li><i class="fas fa-play"></i> Pick up right where you stopped</li>' +
+      '</ul>' +
+      '<div class="nf-ic-steps" hidden>Tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</div>' +
+      '<div class="nf-ic-actions"><button type="button" class="nf-ic-install">' + (isIos ? 'Show me how' : 'Install app') + '</button><button type="button" class="nf-ic-later">Not now</button></div>';
+    document.body.appendChild(card);
+    requestAnimationFrame(() => card && card.classList.add('show'));
+    card.querySelector('.nf-ic-close').addEventListener('click', () => hide(true));
+    card.querySelector('.nf-ic-later').addEventListener('click', () => hide(true));
+    card.querySelector('.nf-ic-install').addEventListener('click', async () => {
+      if (installPrompt) {
+        const prompt = installPrompt;
+        installPrompt = null;
+        prompt.prompt();
+        const choice = await prompt.userChoice.catch(() => null);
+        hide(!(choice && choice.outcome === 'accepted'));
+      } else if (isIos) {
+        card.querySelector('.nf-ic-steps').hidden = false;
+        card.querySelector('.nf-ic-install').style.display = 'none';
+      } else hide(false);
+    });
+  };
+
+  window.addEventListener('appinstalled', () => hide(false));
+  // Android/Chrome tells us when the app can be installed; iPhone has no such signal.
+  window.addEventListener('beforeinstallprompt', () => setTimeout(show, 3500));
+  if (isIos) setTimeout(show, 5000);
 }
 
 function initNavSearchLink() {
