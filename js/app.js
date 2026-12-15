@@ -92,7 +92,7 @@ function initSearchSuggestions() {
         e.preventDefault();
         if (active) {
           active.click();
-        } else if (query.length >= 2) {
+        } else if (input.value.trim().length >= 2) {
           navigateToSearch(input.value.trim());
         }
       } else if (e.key === 'Escape') {
