@@ -1543,3 +1543,14 @@ video::cue(.en) {
   .cs-quality-option-meta { gap: 6px; }
   .cs-quality-option-meta i { display: none; }
 }
+
+
+/* Hemora brand assets and social links */
+.cs-logo-link { display: inline-flex; align-items: center; }
+.cs-logo-image { display: block; width: 156px; height: 40px; object-fit: contain; object-position: left center; }
+.cs-footer-logo .cs-logo-image { width: 156px; height: 40px; }
+.cs-footer-social { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 18px 0; }
+.cs-social-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; color: var(--color-muted); font-size: 13px; transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast); }
+.cs-social-link i { color: #60a5fa; font-size: 15px; }
+.cs-social-link:hover { color: #fff; border-color: #2563eb; background: rgba(37,99,235,.12); }
+@media (max-width: 768px) { .cs-logo-image { width: 132px; height: 36px; } }
