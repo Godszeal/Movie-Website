@@ -92,6 +92,7 @@ function renderDetails(subject, fullData) {
   container.innerHTML = `
     <div class="cs-details-hero" style="background-image: url('${escapeHtml(utils.imageUrl(backdrop, ''))}')">
       <div class="cs-details-gradient"></div>
+      <img class="nf-still" src="${escapeHtml(utils.imageUrl(backdrop, utils.placeholderImage()))}" alt="" />
       <div class="cs-details-content">
         <div class="cs-details-poster">
           <img src="${escapeHtml(utils.imageUrl(poster, utils.placeholderImage()))}" alt="${escapeHtml(title)}" onerror="this.src='${utils.placeholderImage()}'" />
@@ -107,11 +108,12 @@ function renderDetails(subject, fullData) {
           </div>
           ${genres.length > 0 ? `<div class="cs-details-genres">${genres.map(g => `<span class="cs-genre-tag">${escapeHtml(g)}</span>`).join('')}</div>` : ''}
           ${description ? `<p class="cs-details-desc">${escapeHtml(description)}</p>` : ''}
+          ${renderStars(stars)}
           <div class="cs-details-actions">
-            <button class="cs-btn cs-btn-primary" id="watch-now-btn"><i class="fas fa-play"></i> Watch Now</button>
+            <button class="cs-btn cs-btn-primary" id="watch-now-btn"><i class="fas fa-play"></i> Play</button>
             ${trailer ? `<button class="cs-btn cs-btn-secondary" id="trailer-btn"><i class="fas fa-film"></i> Trailer</button>` : ''}
-            <button class="cs-btn cs-btn-ghost" id="add-watchlist-btn"><i class="fas fa-${inWatchlist ? 'check' : 'bookmark'}"></i> ${inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</button>
-            <button class="cs-btn cs-btn-ghost" id="download-movie-btn" type="button"><i class="fas fa-download"></i> Download Movie</button>
+            <button class="cs-btn cs-btn-ghost" id="add-watchlist-btn"><i class="fas fa-${inWatchlist ? 'check' : 'plus'}"></i> ${inWatchlist ? 'In My List' : 'My List'}</button>
+            <button class="cs-btn cs-btn-ghost" id="download-movie-btn" type="button"><i class="fas fa-download"></i> ${isSeries ? 'Download Episode' : 'Download Movie'}</button>
             <button class="cs-btn cs-btn-ghost" id="share-btn"><i class="fas fa-share-alt"></i> Share</button>
           </div>
         </div>
@@ -119,7 +121,6 @@ function renderDetails(subject, fullData) {
     </div>
     <div class="cs-section">
       <div class="cs-container">
-        ${renderStars(stars)}
         ${isSeries ? renderSeriesInfo(subject, fullData) : ''}
         <div class="cs-media-details-panel" id="media-details-panel" aria-live="polite">
           <div class="cs-section-heading"><h3>Media &amp; Subtitles</h3><span>Loading availability…</span></div>
@@ -263,34 +264,11 @@ async function loadMediaAvailability(subject, title) {
 
 function renderStars(stars) {
   if (!stars || stars.length === 0) return '';
-  const cast = stars.filter(s => s.staffType === 1).slice(0, 10);
-  const directors = stars.filter(s => s.staffType === 2).slice(0, 5);
-  const writers = stars.filter(s => s.staffType === 3).slice(0, 5);
-
-  return `
-    <div style="margin-top: 40px;">
-      ${cast.length > 0 ? `
-        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">Cast</h3>
-        <div class="cs-cast-scroll" style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px;">
-          ${cast.map(star => `
-            <div style="flex: 0 0 auto; width: 120px; text-align: center;">
-              <img src="${escapeHtml(utils.imageUrl(star.avatarUrl, utils.placeholderImage(120, 120, 'No Photo')))}" alt="${escapeHtml(star.name)}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px; background: var(--color-surface);" loading="lazy" onerror="this.src='${utils.placeholderImage(120, 120, 'No Photo')}'" />
-              <div style="font-size: 13px; font-weight: 600; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(star.name)}</div>
-              <div style="font-size: 12px; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(star.character || '')}</div>
-            </div>
-          `).join('')}
-        </div>
-      ` : ''}
-      ${directors.length > 0 ? `
-        <h3 style="font-size: 18px; font-weight: 600; margin: 24px 0 12px;">Directors</h3>
-        <p style="color: var(--color-muted); font-size: 14px;">${directors.map(d => escapeHtml(d.name)).join(', ')}</p>
-      ` : ''}
-      ${writers.length > 0 ? `
-        <h3 style="font-size: 18px; font-weight: 600; margin: 24px 0 12px;">Writers</h3>
-        <p style="color: var(--color-muted); font-size: 14px;">${writers.map(w => escapeHtml(w.name)).join(', ')}</p>
-      ` : ''}
-    </div>
-  `;
+  const line = (label, type, limit) => {
+    const names = stars.filter(s => s.staffType === type).slice(0, limit).map(s => escapeHtml(s.name)).join(', ');
+    return names ? `<p><span>${label}:</span> ${names}</p>` : '';
+  };
+  return `<div class="nf-credits">${line('Cast', 1, 6)}${line('Director', 2, 3)}${line('Writers', 3, 3)}</div>`;
 }
 
 function normalizeSeasonEpisodes(season) {
@@ -402,7 +380,7 @@ async function loadRecommendations(subjectId) {
     } else {
       const cardsHtml = items.map(item => components.movieCard(item)).join('');
       container.innerHTML = `
-        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">You May Also Like</h3>
+        <h3 class="nf-heading">More Like This</h3>
         <div class="cs-carousel"><div class="cs-carousel-track">${cardsHtml}</div></div>
       `;
       initCarousels();
@@ -499,7 +477,7 @@ function toggleWatchlist(item) {
   const btn = document.getElementById('add-watchlist-btn');
   if (btn) {
     const inWatchlist = watchlist.some(w => w.subjectId === subjectId);
-    btn.innerHTML = `<i class="fas fa-${inWatchlist ? 'check' : 'bookmark'}"></i> ${inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}`;
+    btn.innerHTML = `<i class="fas fa-${inWatchlist ? 'check' : 'plus'}"></i> ${inWatchlist ? 'In My List' : 'My List'}`;
   }
 }
 

@@ -17,7 +17,6 @@ let subtitleRequestId = 0;
 let subtitleObjectUrl = null;
 
 async function initPlayer() {
-  components.toast('Loading player…', 'info', 1800);
   await cfg.loadConfig();
   const params = new URLSearchParams(window.location.search);
   currentSubjectId = params.get('id');
@@ -87,7 +86,9 @@ async function loadMedia() {
         <p>Unable to load video</p>
       </div>
       <div class="cs-player-center">
+        <button type="button" class="nf-skip" data-skip="-10" aria-label="Back 10 seconds"><i class="fas fa-rotate-left"></i><span>10</span></button>
         <button class="cs-player-big-play" id="big-play-btn" aria-label="Play"><i class="fas fa-play"></i></button>
+        <button type="button" class="nf-skip" data-skip="10" aria-label="Forward 10 seconds"><i class="fas fa-rotate-right"></i><span>10</span></button>
       </div>
       <div class="cs-player-controls" id="player-controls">
         <div class="cs-player-progress" id="progress-bar">
@@ -457,7 +458,38 @@ function setupPlayerControls() {
 
   playPauseBtn?.addEventListener('click', togglePlay);
   bigPlayBtn?.addEventListener('click', togglePlay);
-  videoElement?.addEventListener('click', togglePlay);
+  const touch = window.matchMedia('(hover: none)').matches;
+  let idleTimer = null;
+  // Controls fade out while playing; any tap or pointer move brings them back.
+  const wake = () => {
+    playerWrap?.classList.remove('nf-idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      const menuOpen = playerWrap?.querySelector('.cs-speed-menu.open, .cs-subtitle-menu.open');
+      if (videoElement && !videoElement.paused && !menuOpen) playerWrap?.classList.add('nf-idle');
+      else wake();
+    }, 3000);
+  };
+  videoElement?.addEventListener('click', () => {
+    if (!touch || videoElement.paused) { togglePlay(); wake(); return; }
+    if (playerWrap?.classList.contains('nf-idle')) wake();
+    else playerWrap?.classList.add('nf-idle');
+  });
+  playerWrap?.addEventListener('pointermove', wake);
+  playerWrap?.querySelector('.cs-player-controls')?.addEventListener('click', wake);
+  videoElement?.addEventListener('play', () => {
+    if (bigPlayBtn) { bigPlayBtn.innerHTML = '<i class="fas fa-pause"></i>'; bigPlayBtn.setAttribute('aria-label', 'Pause'); }
+    wake();
+  });
+  videoElement?.addEventListener('pause', () => {
+    if (bigPlayBtn) { bigPlayBtn.innerHTML = '<i class="fas fa-play"></i>'; bigPlayBtn.setAttribute('aria-label', 'Play'); }
+    wake();
+  });
+  playerWrap?.querySelectorAll('.nf-skip').forEach(button => button.addEventListener('click', event => {
+    event.stopPropagation();
+    if (videoElement?.duration) videoElement.currentTime = Math.min(videoElement.duration, Math.max(0, videoElement.currentTime + Number(button.dataset.skip)));
+    wake();
+  }));
 
   progressBar?.addEventListener('click', (e) => {
     if (!videoElement || !videoElement.duration) return;
@@ -507,8 +539,8 @@ function setupPlayerControls() {
     document.getElementById('subtitle-menu')?.classList.remove('open');
   });
 
-  playerWrap?.addEventListener('dblclick', () => {
-    if (!document.fullscreenElement) {
+  playerWrap?.addEventListener('dblclick', event => {
+    if (!event.target.closest('button') && !document.fullscreenElement) {
       playerWrap?.requestFullscreen().catch(() => {});
     }
   });
@@ -571,6 +603,16 @@ function renderPlayerInfo(subject, fullData) {
     ${isSeries ? renderEpisodePicker(subject, fullData) : ''}
   `;
   bindEpisodePicker();
+
+  // Watch screen: title next to the back arrow, episodes only for series
+  document.body.classList.toggle('nf-series', isSeries);
+  const navLeft = document.querySelector('.cs-nav-left');
+  if (navLeft && !navLeft.querySelector('.nf-watch-title')) {
+    const heading = document.createElement('span');
+    heading.className = 'nf-watch-title';
+    heading.textContent = seasonEp ? `${title} · ${seasonEp}` : title;
+    navLeft.appendChild(heading);
+  }
 }
 
 function getSeasonNumber(season, index) {

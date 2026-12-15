@@ -14,6 +14,18 @@ async function initApp() {
   initFooter();
   initSocialLinks();
   initNavScroll();
+  initNavSearchLink();
+}
+
+function initNavSearchLink() {
+  const right = document.querySelector('.cs-nav-right');
+  if (!right || !right.querySelector('.cs-search-box')) return;
+  const link = document.createElement('a');
+  link.href = 'search.html';
+  link.className = 'cs-nav-icon-btn nf-search-link';
+  link.setAttribute('aria-label', 'Search');
+  link.innerHTML = '<i class="fas fa-search"></i>';
+  right.prepend(link);
 }
 
 function initNavScroll() {
