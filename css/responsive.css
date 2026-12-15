@@ -372,3 +372,29 @@ img, video, iframe { max-width: 100%; }
   .cs-episode-subtitle-panel { padding-inline: 0; }
   .cs-episode-subtitle-links .cs-subtitle-chip { flex: 1 1 130px; justify-content: center; }
 }
+
+
+/* Final Hemora details-page mobile layout overrides */
+@media (max-width: 768px) {
+  .cs-details-hero { min-height: 0; padding-top: 60px; }
+  .cs-details-gradient {
+    background: linear-gradient(0deg, #101318 0%, rgba(16,19,24,.9) 48%, rgba(16,19,24,.24) 100%);
+  }
+  .cs-details-content {
+    align-items: center;
+    flex-direction: column;
+    gap: 22px;
+    padding: 48px 18px 34px;
+  }
+  .cs-details-poster { width: min(190px, 48vw); max-width: none; }
+  .cs-details-info { width: 100%; text-align: center; }
+  .cs-details-title { font-size: clamp(28px, 8vw, 40px); }
+  .cs-details-meta, .cs-details-genres, .cs-details-actions { justify-content: center; }
+  .cs-details-desc { margin-left: auto; margin-right: auto; }
+  .cs-details-actions { display: flex; flex-wrap: wrap; }
+  .cs-details-actions .cs-btn { width: auto; flex: 1 1 145px; }
+}
+@media (max-width: 380px) {
+  .cs-details-content { padding-left: 12px; padding-right: 12px; }
+  .cs-details-actions .cs-btn { flex-basis: 100%; }
+}
