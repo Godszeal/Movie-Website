@@ -26,7 +26,7 @@ function loadOfflineModules() {
   if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   idle(() => {
-    ['js/offline-db.js?v=p8', 'js/offline.js?v=p8'].forEach(src => {
+    ['js/offline-db.js?v=p9', 'js/offline.js?v=p9'].forEach(src => {
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
@@ -96,13 +96,12 @@ function initPwa() {
 // Pop-up card that invites first-time visitors to install the app.
 function initInstallCard() {
   if (isStandalone() || /watch\.html/.test(location.pathname)) return;
-  const KEY = 'hemora_install_dismissed';
-  try { if (Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 86400000) return; } catch (e) {}
+  const DONE = 'hemora_installed';
+  try { if (localStorage.getItem(DONE) === '1') return; } catch (e) {}
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
   let card = null;
 
   const hide = remember => {
-    if (remember) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
     if (card) { card.classList.remove('show'); const c = card; setTimeout(() => c.remove(), 300); card = null; }
   };
 
@@ -136,7 +135,8 @@ function initInstallCard() {
     });
   };
 
-  window.addEventListener('appinstalled', () => hide(false));
+  window.addEventListener('appinstalled', () => { try { localStorage.setItem(DONE, '1'); } catch (e) {} hide(false); });
+  if (isStandalone()) { try { localStorage.setItem(DONE, '1'); } catch (e) {} }
   // Android/Chrome tells us when the app can be installed; iPhone has no such signal.
   window.addEventListener('beforeinstallprompt', () => setTimeout(show, 3500));
   if (isIos) setTimeout(show, 5000);
