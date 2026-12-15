@@ -17,7 +17,7 @@ async function initApp() {
 function initSiteIdentity(config) {
   const site = config.site || {};
   const footer = config.footer || {};
-  const siteName = site.name || site.shortName || 'CineMind';
+  const siteName = site.name || site.shortName || 'Hemora';
   const description = site.description || (config.seo && config.seo.defaultDescription) || '';
 
   document.querySelectorAll('[data-site-name]').forEach(element => {
@@ -31,7 +31,7 @@ function initSiteIdentity(config) {
   if (footerText && footer.text) {
     footerText.textContent = footer.text
       .replace(/\{siteName\}/g, siteName)
-      .replace(/CineMind/g, siteName);
+      .replace(/Hemora/g, siteName);
   }
 
 }
@@ -195,11 +195,11 @@ function initFooter() {
   const footerText = document.getElementById('footer-text');
   if (!footerText) return;
   const footerConfig = cfg.get('footer') || {};
-  const siteName = cfg.get('site.name') || cfg.get('site.shortName') || 'CineMind';
+  const siteName = cfg.get('site.name') || cfg.get('site.shortName') || 'Hemora';
   if (footerConfig.text) {
     footerText.textContent = footerConfig.text
       .replace(/\{siteName\}/g, siteName)
-      .replace(/CineMind/g, siteName);
+      .replace(/Hemora/g, siteName);
   }
 }
 
