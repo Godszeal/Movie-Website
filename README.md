@@ -107,7 +107,11 @@ All website settings can be customized from a single `config.json` file. No need
 }
 ```
 
-## Private API key setup\n\nThe browser calls the same-origin `/api/catalog` function. That server function reads `ZSTLAB_API_KEY` from the Vercel environment and sends it to ZSTLab in the `x-api-key` request header. Never put the key in `config.json`, HTML, or frontend JavaScript. Add `ZSTLAB_API_KEY` in Vercel Project Settings → Environment Variables, enable it for the environments you deploy, then redeploy.\n\n## API Endpoints Used
+## Private API key setup
+
+The browser calls the same-origin `/api/catalog` function. That server function reads `ZSTLAB_API_KEY` from the Vercel environment and sends it to ZSTLab in the `x-api-key` request header. Never put the key in `config.json`, HTML, or frontend JavaScript. Add `ZSTLAB_API_KEY` in Vercel Project Settings → Environment Variables, enable it for the environments you deploy, then redeploy.
+
+## API Endpoints Used
 
 | Endpoint | Description |
 |----------|-------------|
