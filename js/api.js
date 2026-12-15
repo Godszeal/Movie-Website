@@ -3,18 +3,9 @@ var cfg = window.CineMind && window.CineMind.config;
 var cache = new Map();
 var CACHE_TTL = 5 * 60 * 1000;
 
-function apiBase() {
-  return cfg && cfg.get('api.baseUrl') ? cfg.get('api.baseUrl') : 'https://zstlab.cyou/api';
-}
-
-function apiKey() {
-  return cfg && cfg.get('api.apiKey') ? cfg.get('api.apiKey') : '';
-}
-
 function buildUrl(endpoint, params) {
-  const url = new URL(apiBase());
-  url.pathname = url.pathname.replace(/\/$/, '') + '/' + endpoint.replace(/^\//, '');
-  url.searchParams.set('apikey', apiKey());
+  const url = new URL('/api/catalog', window.location.origin);
+  url.searchParams.set('endpoint', String(endpoint || '').replace(/^\\/+/, ''));
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -29,7 +20,7 @@ function getCached(url, allowStale) {
   const memoryEntry = cache.get(url);
   if (memoryEntry && (allowStale || Date.now() <= memoryEntry.expiry)) return memoryEntry.data;
   try {
-    const stored = JSON.parse(localStorage.getItem(`cinemind_api_${url}`) || 'null');
+    const stored = JSON.parse(localStorage.getItem(`hemora_api_${url}`) || 'null');
     if (stored && (allowStale || Date.now() <= stored.expiry)) {
       cache.set(url, stored);
       return stored.data;
@@ -41,7 +32,7 @@ function getCached(url, allowStale) {
 function setCache(url, data) {
   const entry = { data, expiry: Date.now() + CACHE_TTL, savedAt: Date.now() };
   cache.set(url, entry);
-  try { localStorage.setItem(`cinemind_api_${url}`, JSON.stringify(entry)); } catch {}
+  try { localStorage.setItem(`hemora_api_${url}`, JSON.stringify(entry)); } catch {}
 }
 
 async function fetchJson(url, signal) {
@@ -68,22 +59,14 @@ async function fetchJson(url, signal) {
 async function request(endpoint, params, options) {
   let url = buildUrl(endpoint, params);
   const fresh = options && options.fresh === true;
-  if (fresh) url += `${url.includes('?') ? '&' : '?'}_cinemind_ts=${Date.now()}`;
+  if (fresh) url += `&_hemora_ts=${Date.now()}`;
   const cached = fresh ? null : getCached(url);
   if (cached) return cached;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 20000);
   try {
-    let data;
-    try {
-      data = await fetchJson(url, controller.signal);
-    } catch (directError) {
-      // Same-origin fallback helps when a host blocks cross-origin API requests.
-      const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
-      if (window.location.protocol === 'file:') throw directError;
-      data = await fetchJson(proxyUrl, controller.signal);
-    }
+    const data = await fetchJson(url, controller.signal);
     if (!fresh) setCache(url, data);
     return data;
   } catch (err) {
@@ -96,9 +79,7 @@ async function request(endpoint, params, options) {
   }
 }
 
-function getHomepage() {
-  return request('homepage');
-}
+function getHomepage() { return request('homepage'); }
 
 function searchMovies(query, page, perPage, subjectType) {
   const cfgSearch = cfg && cfg.get('api.search') || {};
@@ -118,13 +99,8 @@ function getSearchSuggestions(query, perPage) {
   });
 }
 
-function getPopularSearches() {
-  return request('popular-searches');
-}
-
-function getHotMoviesSeries() {
-  return request('hot-movies-series');
-}
+function getPopularSearches() { return request('popular-searches'); }
+function getHotMoviesSeries() { return request('hot-movies-series'); }
 
 function getTrending(page, perPage) {
   const cfgTrend = cfg && cfg.get('api.trending') || {};
@@ -167,14 +143,12 @@ function buildMediaUrl(subjectId, detailPath, season, episode) {
   });
 }
 
-function clearCache() {
-  cache.clear();
-}
+function clearCache() { cache.clear(); }
 
 window.CineMind = window.CineMind || {};
 window.CineMind.api = {
-  apiBase,
-  apiKey,
+  apiBase: function () { return '/api/catalog'; },
+  apiKey: function () { return ''; },
   buildUrl,
   request,
   getHomepage,
