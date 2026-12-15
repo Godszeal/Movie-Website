@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --color-primary: #e50914;
+  --color-primary: #2563eb;
   --color-secondary: #141414;
-  --color-accent: #e50914;
+  --color-accent: #3b82f6;
   --color-background: #141414;
   --color-surface: #1f1f1f;
   --color-text: #ffffff;
