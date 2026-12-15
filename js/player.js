@@ -263,6 +263,7 @@ function setupPlayer(mediaData) {
   videoElement.addEventListener('loadedmetadata', () => {
     const durationEl = document.getElementById('duration');
     if (durationEl) durationEl.textContent = formatTime(videoElement.duration);
+    resumeSavedPosition();
   });
 
   videoElement.addEventListener('timeupdate', () => {
@@ -275,7 +276,11 @@ function setupPlayer(mediaData) {
     }
     if (currentTimeEl) currentTimeEl.textContent = formatTime(videoElement.currentTime);
     savePlaybackPosition();
+    trackProgress(false);
   });
+  ['pause', 'ended'].forEach(name => videoElement.addEventListener(name, () => trackProgress(true)));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) trackProgress(true); });
+  window.addEventListener('pagehide', () => trackProgress(true));
 
   videoElement.addEventListener('progress', () => {
     if (!videoElement || !videoElement.buffered.length) return;
@@ -617,6 +622,73 @@ function formatTime(seconds) {
   const s = Math.floor(seconds % 60);
   if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
+var resumed = false;
+var queuedNext = false;
+var finishedMark = false;
+
+function progressEntry() {
+  if (!videoElement || !currentSubjectId || !videoElement.duration || !isFinite(videoElement.duration)) return null;
+  const rec = offlineRecord;
+  const season = rec ? rec.season : (isSeries ? currentSeason : 0);
+  const episode = rec ? rec.episode : (isSeries ? currentEpisode : 0);
+  return {
+    subjectId: currentSubjectId,
+    detailPath: currentDetailPath || '',
+    title: rec ? rec.title : (utils.getTitle(currentSubject) || ''),
+    poster: rec ? (rec.posterUrl || '') : (utils.getPoster ? utils.getPoster(currentSubject) : ''),
+    subjectType: season ? 2 : 1,
+    season, episode,
+    t: videoElement.currentTime,
+    dur: videoElement.duration,
+    offlineId: rec ? rec.id : null
+  };
+}
+
+function nextEpisodeAfter(season, episode) {
+  if (!season || !episode) return null;
+  let upcoming = null;
+  currentSeasons.forEach((s, i) => {
+    const n = getSeasonNumber(s, i);
+    const count = getSeasonEpisodes(s).length;
+    if (n === season && episode < count) upcoming = upcoming || { season: n, episode: episode + 1 };
+  });
+  if (upcoming) return upcoming;
+  let best = 0;
+  currentSeasons.forEach((s, i) => { const n = getSeasonNumber(s, i); if (n > season && getSeasonEpisodes(s).length && (!best || n < best)) best = n; });
+  return best ? { season: best, episode: 1 } : null;
+}
+
+function trackProgress(force) {
+  if (!window.HemoraActivity) return;
+  const entry = progressEntry();
+  if (!entry || entry.t < 1) return;
+  const left = entry.dur - entry.t;
+  if (entry.t / entry.dur > 0.93 || (entry.dur > 300 && left < 60)) {
+    if (!finishedMark) {
+      HemoraActivity.finish(entry, nextEpisodeAfter(entry.season, entry.episode));
+      finishedMark = true;
+    }
+    return;
+  }
+  HemoraActivity.record(entry, force);
+  if (offlineRecord && offlineRecord.season && entry.t / entry.dur > 0.8 && !queuedNext && window.HemoraOffline && HemoraOffline.queueNext) {
+    queuedNext = true;
+    HemoraOffline.queueNext(offlineRecord);
+  }
+}
+
+function resumeSavedPosition() {
+  if (resumed || !window.HemoraActivity || !videoElement) return;
+  resumed = true;
+  const rec = offlineRecord;
+  const saved = HemoraActivity.get(currentSubjectId, rec ? rec.season : currentSeason, rec ? rec.episode : currentEpisode);
+  const dur = videoElement.duration;
+  if (saved && dur && saved.t > Math.min(15, dur * 0.1) && saved.t < dur * 0.93) {
+    try { videoElement.currentTime = saved.t; } catch (e) { return; }
+    components.toast('Resuming from ' + formatTime(saved.t), 'info', 2500);
+  }
 }
 
 function savePlaybackPosition() {

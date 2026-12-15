@@ -112,6 +112,14 @@ async function initDownloads() {
     storageTimer = setTimeout(renderStorage, 2000);
   });
 
+  const smartRow = document.createElement('label');
+  smartRow.className = 'nf-smart';
+  smartRow.innerHTML = '<span><b>Smart downloads</b><small>When you are almost done with a downloaded episode, get the next one on Wi-Fi.</small></span><input type="checkbox" id="smart-dl" />';
+  const box = smartRow.querySelector('input');
+  box.checked = HemoraOffline.smart();
+  box.addEventListener('change', () => HemoraOffline.setSmart(box.checked));
+  container.parentNode.insertBefore(smartRow, container);
+
   renderDownloads();
 }
 

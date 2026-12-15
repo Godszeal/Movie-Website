@@ -203,6 +203,9 @@
       rawUrl: opts.rawUrl,
       size: 0, chunks: 0, done: 0,
       status: 'queued', error: '',
+      posterUrl: u.getPoster ? u.getPoster(opts.subject) : null,
+      subjectType: opts.season ? 2 : 1,
+      subjectMini: { title: title, subjectType: opts.season ? 2 : 1, cover: { url: u.getPoster ? u.getPoster(opts.subject) : null } },
       poster: await savePoster(u.getPoster ? u.getPoster(opts.subject) : null),
       subtitles: await saveSubtitles(opts.subtitles),
       createdAt: Date.now()
@@ -271,7 +274,51 @@
       (items.length === 1 ? 'Downloading ' + percent(first) + '%' : '') + '</span>';
   }
 
+  /* Smart downloads: when you are nearly done with a downloaded episode, get the next one. */
+  function smart() { try { return localStorage.getItem('hemora_smart_dl') !== '0'; } catch (e) { return true; } }
+  function setSmart(on) { try { localStorage.setItem('hemora_smart_dl', on ? '1' : '0'); } catch (e) {} }
+
+  var queued = {};
+  async function queueNext(rec) {
+    try {
+      if (!rec || !rec.season || !rec.episode || !smart() || queued[rec.id]) return null;
+      var conn = navigator.connection;
+      if (navigator.onLine === false || (conn && (conn.saveData || conn.type === 'cellular'))) return null;
+      queued[rec.id] = true;
+      var api = window.CineMind.api;
+      var res = await api.getDetails(rec.subjectId);
+      var data = res && res.data || {};
+      var seasons = data.seasons || (data.subject && (data.subject.seasons || data.subject.episodeList)) || [];
+      function num(s, i) { return Number(s && (s.se || s.season || s.seasonNumber) || i + 1); }
+      function count(s) {
+        var ex = s && (s.episodes || s.episodeList || s.subjectList || s.items || s.contents);
+        return Array.isArray(ex) && ex.length ? ex.length : Number(s && (s.maxEp || s.episodeCount || s.episodeNum) || 0);
+      }
+      var nextS = rec.season, nextE = rec.episode + 1, found = false;
+      seasons.forEach(function (s, i) { if (num(s, i) === rec.season && nextE <= count(s)) found = true; });
+      if (!found) {
+        nextS = 0;
+        seasons.forEach(function (s, i) { var n = num(s, i); if (n > rec.season && count(s) > 0 && (!nextS || n < nextS)) nextS = n; });
+        if (!nextS) return null;
+        nextE = 1;
+      }
+      var nextId = makeId(rec.subjectId, nextS, nextE);
+      if (await HemoraDB.getItem(nextId)) return null;
+      var media = await api.getMedia(rec.subjectId, rec.detailPath, nextS, nextE);
+      var uu = utils();
+      var variants = uu.getDownloadVariants ? uu.getDownloadVariants(media) : [];
+      var pick = variants.filter(function (v) { return String(v.quality) === String(rec.quality); })[0] || variants[0];
+      var rawUrl = pick && pick.rawUrl;
+      if (!rawUrl) return null;
+      var subs = uu.getSubtitleTracks ? uu.getSubtitleTracks(media) : [];
+      await start({ subject: rec.subjectMini || { title: rec.title }, subjectId: rec.subjectId, detailPath: rec.detailPath, season: nextS, episode: nextE, quality: pick.quality, rawUrl: rawUrl, subtitles: subs });
+      if (window.CineMind.components && window.CineMind.components.toast) window.CineMind.components.toast('Downloading next episode: S' + nextS + ' E' + nextE, 'success');
+      return nextId;
+    } catch (e) { return null; }
+  }
+
   window.HemoraOffline = {
+    queueNext: queueNext, smart: smart, setSmart: setSmart,
     supported: supported, start: start, pause: pause, resume: resume, remove: remove,
     usage: usage, formatBytes: formatBytes, percent: percent, makeId: makeId,
     isActive: function (id) { return active.has(id); },

@@ -1,9 +1,11 @@
 /* Hemora service worker: instant page loads, offline shell, and offline movie playback. */
 importScripts('/js/offline-db.js');
 
-const VERSION = 'v2';
+const VERSION = 'v4';
 const SHELL_CACHE = 'hemora-shell-' + VERSION;
 const LIB_CACHE = 'hemora-libs-v1';
+const IMG_CACHE = 'hemora-posters-v1';
+const IMG_MAX = 400;
 const PAGES = ['/index.html', '/details.html', '/search.html', '/watch.html', '/watchlist.html', '/downloads.html', '/offline.html'];
 const LIB_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const WINDOW = 16 * 1024 * 1024;   // most of a video we hand back per request
@@ -44,7 +46,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keep = new Set([SHELL_CACHE, LIB_CACHE]);
+    const keep = new Set([SHELL_CACHE, LIB_CACHE, IMG_CACHE]);
     for (const name of await caches.keys()) if (!keep.has(name)) await caches.delete(name);
     await self.clients.claim();
   })());
@@ -69,6 +71,20 @@ async function cacheFirst(request, cacheName) {
   if (cached) return cached;
   const res = await fetch(request);
   if (res.ok) cache.put(request, res.clone());
+  return res;
+}
+
+// Posters and backdrops: shown from this phone after the first visit; the newest 400 are kept.
+async function posterFirst(request) {
+  const cache = await caches.open(IMG_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const res = await fetch(request);
+  if (res && (res.ok || res.type === 'opaque')) {
+    await cache.put(request, res.clone());
+    const keys = await cache.keys();
+    if (keys.length > IMG_MAX) await Promise.all(keys.slice(0, keys.length - IMG_MAX).map(k => cache.delete(k)));
+  }
   return res;
 }
 
@@ -127,6 +143,7 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) {
     if (LIB_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(request, LIB_CACHE).catch(() => Response.error()));
+    else if (request.destination === 'image') event.respondWith(posterFirst(request).catch(() => Response.error()));
     return;
   }
   if (url.pathname.startsWith('/api/')) return;
@@ -152,4 +169,13 @@ self.addEventListener('fetch', event => {
     const res = await staleWhileRevalidate(request, SHELL_CACHE);
     return res || Response.error();
   })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUninitialized: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

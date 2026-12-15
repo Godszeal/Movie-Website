@@ -86,7 +86,7 @@ function heroCarousel(items, options) {
     const activeClass = index === 0 ? 'active' : '';
     return `
       <div class="cs-hero-slide ${activeClass}" data-index="${index}">
-        <div class="cs-hero-backdrop" style="background-image: url('${escapeHtml(utils.imageUrl(backdrop, poster || ''))}')"></div>
+        <div class="cs-hero-backdrop" ${index === 0 ? `style="background-image: url('${escapeHtml(utils.imageUrl(backdrop, poster || ''))}')"` : `data-bg="${escapeHtml(utils.imageUrl(backdrop, poster || ''))}"`}></div>
         <div class="cs-hero-gradient"></div>
         <div class="cs-hero-content">
           <h1 class="cs-hero-title">${escapeHtml(title)}</h1>

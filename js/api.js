@@ -156,6 +156,11 @@ function getDetails(subjectId) {
   return request('item-details', { subjectId });
 }
 
+function getDetailsFresh(subjectId) {
+  if (!subjectId) throw new Error('subjectId is required');
+  return request('item-details', { subjectId }, { fresh: true });
+}
+
 function getRecommendations(subjectId, page, perPage) {
   const cfgRec = cfg && cfg.get('api.recommendations') || {};
   if (!subjectId) throw new Error('subjectId is required');
@@ -199,6 +204,7 @@ window.CineMind.api = {
   getHotMoviesSeries,
   getTrending,
   getDetails,
+  getDetailsFresh,
   getRecommendations,
   getMedia,
   buildMediaUrl,
