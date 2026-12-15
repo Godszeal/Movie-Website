@@ -154,8 +154,8 @@
 .nf-watch #watch-content .cs-player-controls { padding: 32px 14px 10px; background: linear-gradient(to top, rgba(0,0,0,.85), transparent); }
 .nf-watch .cs-player-progress, .nf-watch .cs-player-progress:hover { height: 3px; margin-bottom: 8px; }
 .nf-watch .cs-player-progress::before { content: ""; position: absolute; inset: -10px 0; }
-.nf-watch .cs-player-progress-fill { background: #e50914; }
-.nf-watch .cs-player-progress-fill::after, .nf-watch .cs-player-progress:hover .cs-player-progress-fill::after { background: #e50914; width: 14px; height: 14px; right: -7px; transform: translateY(-50%); }
+.nf-watch .cs-player-progress-fill { background: #2563eb; }
+.nf-watch .cs-player-progress-fill::after, .nf-watch .cs-player-progress:hover .cs-player-progress-fill::after { background: #2563eb; width: 14px; height: 14px; right: -7px; transform: translateY(-50%); }
 .nf-watch .cs-speed-item.active, .nf-watch .cs-subtitle-item.active { color: #fff; background: #333; }
 .nf-watch .cs-speed-menu, .nf-watch .cs-subtitle-menu { background: #181818; bottom: 76px; max-height: min(260px, calc(100cqh - 90px)); overflow-y: auto; }
 .nf-watch #watch-content #play-pause-btn { display: none; }
@@ -234,7 +234,7 @@
 .nf-install { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; background: rgba(0,0,0,.35); color: #fff; font: 600 13px inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
 .nf-install[hidden] { display: none; }
 .nf-install:hover { background: rgba(255,255,255,.15); }
-.nf-dl-pill { position: fixed; z-index: 90; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: #e50914; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.nf-dl-pill { position: fixed; z-index: 90; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
 .nf-dl-pill[hidden] { display: none; }
 .nf-dl-pill i { animation: nf-bob 1s ease-in-out infinite; }
 @keyframes nf-bob { 50% { transform: translateY(3px); } }
@@ -243,7 +243,7 @@
 .nf-storage { margin: 0 0 18px; }
 .nf-storage p { margin: 6px 0 0; font-size: 12px; color: #808080; }
 .nf-storage-bar, .nf-dl-bar { height: 4px; border-radius: 2px; background: #333; overflow: hidden; }
-.nf-storage-bar i, .nf-dl-bar i { display: block; height: 100%; background: #e50914; transition: width .4s ease; }
+.nf-storage-bar i, .nf-dl-bar i { display: block; height: 100%; background: #2563eb; transition: width .4s ease; }
 .nf-storage-bar i { background: #46d369; }
 .nf-dl-list { display: flex; flex-direction: column; }
 .nf-dl-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #2a2a2a; }
@@ -269,13 +269,13 @@
 /* ---------- Profiles, Continue Watching, alerts ---------- */
 .nf-avatar { width: 32px; height: 32px; margin-left: 8px; border: 0; border-radius: 4px; color: #fff; font: 700 15px inherit; font-family: inherit; cursor: pointer; flex: none; }
 .nf-bell { position: relative; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 17px; cursor: pointer; flex: none; }
-.nf-badge { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #e50914; color: #fff; font: 700 10px/16px inherit; font-family: inherit; text-align: center; }
+.nf-badge { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #2563eb; color: #fff; font: 700 10px/16px inherit; font-family: inherit; text-align: center; }
 .nf-badge[hidden] { display: none; }
 .nf-notif-panel { position: fixed; top: 64px; right: 12px; z-index: 1300; width: min(360px, calc(100vw - 24px)); max-height: 70vh; overflow-y: auto; background: #181818; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.7); color: #fff; }
 .nf-notif-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
 .nf-notif-head button { background: none; border: 0; color: #b3b3b3; cursor: pointer; font: inherit; }
 .nf-notif { display: flex; gap: 12px; padding: 12px 16px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.06); }
-.nf-notif.unread { background: rgba(229,9,20,.12); }
+.nf-notif.unread { background: rgba(37,99,235,.18); }
 .nf-notif img { width: 44px; height: 64px; object-fit: cover; border-radius: 4px; flex: none; background: #333; }
 .nf-notif span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .nf-notif small { color: #d2d2d2; font-size: 13px; }
@@ -285,7 +285,7 @@
 
 .nf-cw-card .cs-card-poster { position: relative; }
 .nf-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.3); }
-.nf-progress i { display: block; height: 100%; background: #e50914; }
+.nf-progress i { display: block; height: 100%; background: #2563eb; }
 .nf-cw-label { position: absolute; left: 6px; bottom: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(0,0,0,.75); color: #fff; font-size: 11px; font-weight: 600; }
 .nf-cw-remove { position: absolute; top: 6px; right: 6px; z-index: 3; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; cursor: pointer; }
 
@@ -312,7 +312,7 @@
 .nf-smart { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; padding: 14px 16px; border-radius: 8px; background: #1f1f1f; cursor: pointer; }
 .nf-smart span { display: flex; flex-direction: column; gap: 4px; }
 .nf-smart small { color: #b3b3b3; font-size: 13px; line-height: 1.4; }
-.nf-smart input { width: 22px; height: 22px; accent-color: #e50914; flex: none; }
+.nf-smart input { width: 22px; height: 22px; accent-color: #2563eb; flex: none; }
 @media (max-width: 640px) {
   .nf-bell { width: 36px; }
   .nf-notif-panel { top: 58px; }

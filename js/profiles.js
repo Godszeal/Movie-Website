@@ -2,7 +2,7 @@
 // Watching and alerts. Everything is stored on this device.
 (function () {
   var STORE = 'hemora_profiles_v1';
-  var COLORS = ['#e50914', '#2563eb', '#46d369', '#f5a623', '#a855f7', '#14b8a6'];
+  var COLORS = ['#2563eb', '#2563eb', '#46d369', '#f5a623', '#a855f7', '#14b8a6'];
   var MAX = 5;
 
   function read() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
