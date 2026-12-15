@@ -1554,3 +1554,97 @@ video::cue(.en) {
 .cs-social-link i { color: #60a5fa; font-size: 15px; }
 .cs-social-link:hover { color: #fff; border-color: #2563eb; background: rgba(37,99,235,.12); }
 @media (max-width: 768px) { .cs-logo-image { width: 132px; height: 36px; } }
+
+
+/* Hemora cinematic details layout refresh */
+.cs-details-hero {
+  min-height: min(760px, 78vh);
+  align-items: flex-end;
+  background-position: center 24%;
+  isolation: isolate;
+}
+.cs-details-gradient {
+  background:
+    linear-gradient(90deg, rgba(10, 14, 24, .94) 0%, rgba(10, 14, 24, .72) 42%, rgba(10, 14, 24, .18) 100%),
+    linear-gradient(0deg, #101318 0%, rgba(16, 19, 24, .78) 22%, rgba(16, 19, 24, .12) 72%);
+}
+.cs-details-content {
+  max-width: 1320px;
+  align-items: flex-end;
+  gap: clamp(28px, 4vw, 58px);
+  padding: 112px 48px 58px;
+}
+.cs-details-poster { width: clamp(190px, 21vw, 290px); }
+.cs-details-poster img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 24px 70px rgba(0,0,0,.55);
+}
+.cs-details-info { padding: 0 0 8px; max-width: 780px; }
+.cs-details-title {
+  max-width: 850px;
+  font-size: clamp(34px, 5vw, 64px);
+  letter-spacing: -.045em;
+  line-height: 1.02;
+  margin-bottom: 18px;
+}
+.cs-details-meta { gap: 10px 18px; margin-bottom: 18px; }
+.cs-details-meta span { white-space: nowrap; }
+.cs-details-genres { gap: 8px; margin-bottom: 20px; }
+.cs-genre-tag {
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(10px);
+}
+.cs-details-desc {
+  max-width: 680px;
+  color: rgba(255,255,255,.78);
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+.cs-details-actions { align-items: center; gap: 10px; }
+.cs-details-actions .cs-btn { min-height: 46px; padding: 12px 18px; border-radius: 8px; }
+.cs-details-actions .cs-btn-primary { box-shadow: 0 8px 24px rgba(37,99,235,.24); }
+.cs-details-episodes, #recommendations-container, .cs-media-details-panel {
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cs-details-episodes { margin-top: 12px; }
+.cs-section-heading { margin-bottom: 18px; }
+.cs-episode-row {
+  flex-basis: min(390px, 82vw);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px;
+  background: rgba(255,255,255,.025);
+  padding: 8px;
+}
+.cs-episode-btn { background: transparent; border: 0; }
+.cs-episode-btn:hover { background: rgba(255,255,255,.045); }
+.cs-media-details-panel {
+  background: #171c26;
+  border-color: rgba(255,255,255,.09);
+  padding: 24px;
+}
+@media (max-width: 768px) {
+  .cs-details-hero { min-height: 0; padding-top: 60px; }
+  .cs-details-gradient {
+    background: linear-gradient(0deg, #101318 0%, rgba(16,19,24,.9) 48%, rgba(16,19,24,.24) 100%);
+  }
+  .cs-details-content {
+    align-items: center;
+    flex-direction: column;
+    gap: 22px;
+    padding: 48px 18px 34px;
+  }
+  .cs-details-poster { width: min(190px, 48vw); }
+  .cs-details-info { width: 100%; text-align: center; }
+  .cs-details-title { font-size: clamp(28px, 8vw, 40px); }
+  .cs-details-meta, .cs-details-genres, .cs-details-actions { justify-content: center; }
+  .cs-details-desc { margin-left: auto; margin-right: auto; }
+  .cs-details-actions { display: flex; flex-wrap: wrap; }
+  .cs-details-actions .cs-btn { width: auto; flex: 1 1 145px; }
+  .cs-media-details-panel { padding: 16px; }
+}
