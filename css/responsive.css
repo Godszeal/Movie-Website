@@ -565,3 +565,60 @@ img, video, iframe { max-width: 100%; }
   #main-content .cs-player-container { padding-inline: 9px; }
   #main-content .cs-cast-scroll > div { flex-basis: 104px !important; width: 104px !important; }
 }
+
+
+/* Keep the main movie search visible and usable on mobile */
+@media (max-width: 768px) {
+  .cs-nav {
+    height: 112px !important;
+    min-height: 112px;
+    align-items: flex-start;
+    padding: 0 16px !important;
+    box-sizing: border-box;
+  }
+  .cs-nav-left {
+    height: 60px;
+    min-height: 60px;
+  }
+  .cs-nav-right {
+    height: 60px;
+    min-height: 60px;
+    gap: 8px;
+  }
+  .cs-search-box {
+    display: block !important;
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 66px;
+    width: auto;
+    z-index: 1002;
+  }
+  .cs-search-input,
+  .cs-search-input:focus {
+    display: block;
+    width: 100% !important;
+    height: 38px;
+    box-sizing: border-box;
+    padding: 8px 14px 8px 40px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(25,25,25,.98);
+    font-size: 14px;
+  }
+  .cs-search-suggestions {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .cs-nav-links.mobile-open {
+    top: 112px !important;
+  }
+  .cs-nav-icon-btn { margin-left: auto; }
+}
+@media (max-width: 380px) {
+  .cs-nav { padding-inline: 12px !important; }
+  .cs-search-box { left: 12px; right: 12px; }
+}
