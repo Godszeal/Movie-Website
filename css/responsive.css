@@ -494,3 +494,74 @@ img, video, iframe { max-width: 100%; }
   .cs-episode-actions { grid-template-columns: 1fr; }
   .cs-cast-scroll > div { flex-basis: 96px !important; width: 96px !important; }
 }
+
+
+/* Hemora mobile viewing pass — override legacy page spacing and clipped rows */
+@media (max-width: 640px) {
+  #main-content > .cs-page-section {
+    padding: 12px 0 28px !important;
+    min-height: 0 !important;
+  }
+  #main-content .cs-player-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  #main-content #watch-content {
+    width: 100%;
+    min-width: 0;
+  }
+  #main-content .cs-cast-scroll {
+    width: calc(100% + 4px);
+    padding: 4px 14px 14px 2px !important;
+    margin-right: -14px;
+    box-sizing: border-box;
+    scroll-padding-left: 2px;
+    scroll-snap-type: x mandatory;
+  }
+  #main-content .cs-cast-scroll > div {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    scroll-snap-align: start;
+  }
+  #main-content .cs-cast-scroll img {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  #main-content .cs-episode-items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow: visible;
+    width: 100%;
+  }
+  #main-content .cs-episode-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #main-content .cs-media-details-panel {
+    margin-top: 20px;
+    border-radius: 14px;
+  }
+  #main-content #recommendations-container {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #main-content #recommendations-container .cs-carousel-track {
+    gap: 12px;
+    padding: 8px 12px 14px 0;
+    scroll-padding-left: 0;
+  }
+  #main-content #recommendations-container .cs-movie-card {
+    width: clamp(128px, 39vw, 156px);
+  }
+}
+@media (max-width: 380px) {
+  #main-content .cs-player-container { padding-inline: 9px; }
+  #main-content .cs-cast-scroll > div { flex-basis: 104px !important; width: 104px !important; }
+}
