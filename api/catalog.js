@@ -34,7 +34,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Unsupported API endpoint.' });
   }
 
-  const baseUrl = (process.env.ZSTLAB_API_BASE_URL || 'https://zstlab.cyou/api').replace(/\\/$/, '');
+  const configuredBaseUrl = process.env.ZSTLAB_API_BASE_URL || 'https://zstlab.cyou/api';
+  const baseUrl = configuredBaseUrl.endsWith('/') ? configuredBaseUrl.slice(0, -1) : configuredBaseUrl;
   const upstreamUrl = new URL(baseUrl + '/' + endpoint);
   for (const [key, rawValue] of Object.entries(req.query)) {
     if (key === 'endpoint' || key.startsWith('_') || !ALLOWED_PARAMS.has(key)) continue;
