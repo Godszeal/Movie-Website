@@ -29,7 +29,9 @@ async function initSearch() {
   const searchInput = document.getElementById('search-page-input');
   if (searchInput && currentQuery) searchInput.value = currentQuery;
 
-  await loadPopularSearches();
+  // Load discovery chips independently so a slow popular-search endpoint
+  // cannot block the actual search request.
+  loadPopularSearches();
 
   if (sectionParam === 'trending') {
     await loadTrending();
