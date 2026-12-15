@@ -86,7 +86,7 @@ function applyTheme(theme) {
 function updateMeta(site, seo) {
   site = site || {};
   seo = seo || {};
-  const siteName = site.name || site.shortName || 'CineMind';
+  const siteName = site.name || site.shortName || 'Hemora';
   const description = site.description || seo.defaultDescription || '';
   const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const pageTitles = {
