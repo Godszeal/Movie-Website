@@ -14,23 +14,28 @@ async function initHome() {
   sectionsContainer.innerHTML = components.skeletonCard().repeat(6);
 
   try {
-    const [homepageResult, hotResult, trendingResult] = await Promise.allSettled([
-      api.getHomepage(),
-      api.getHotMoviesSeries(),
-      api.getTrending(0, 18)
+    // Render from the homepage response first. Only request separate feeds
+    // when the homepage payload does not contain them.
+    const homepageResponse = await api.getHomepage();
+    const homepageData = homepageResponse?.data || {};
+    const needsHot = !homepageData.hotMoviesSeries?.movie?.length || !homepageData.hotMoviesSeries?.series?.length;
+    const needsTrending = !homepageData.trending?.subjectList?.length;
+
+    const [hotResult, trendingResult] = await Promise.all([
+      needsHot ? api.getHotMoviesSeries().catch(() => ({ data: {} })) : Promise.resolve({ data: {} }),
+      needsTrending ? api.getTrending(0, 18).catch(() => ({ data: {} })) : Promise.resolve({ data: {} })
     ]);
 
-    const homepageData = homepageResult.status === 'fulfilled' ? (homepageResult.value?.data || {}) : {};
-    const hotData = hotResult.status === 'fulfilled' ? (hotResult.value?.data || {}) : {};
-    const trendingData = trendingResult.status === 'fulfilled' ? (trendingResult.value?.data || {}) : {};
+    const hotData = hotResult?.data || {};
+    const trendingData = trendingResult?.data || {};
     const mergedData = {
       ...homepageData,
       hotMoviesSeries: {
-        movie: homepageData.hotMoviesSeries?.movie || hotData.movie || [],
-        series: homepageData.hotMoviesSeries?.series || hotData.tv || hotData.series || []
+        movie: homepageData.hotMoviesSeries?.movie?.length ? homepageData.hotMoviesSeries.movie : (hotData.movie || []),
+        series: homepageData.hotMoviesSeries?.series?.length ? homepageData.hotMoviesSeries.series : (hotData.tv || hotData.series || [])
       },
       trending: {
-        subjectList: homepageData.trending?.subjectList || trendingData.subjectList || []
+        subjectList: homepageData.trending?.subjectList?.length ? homepageData.trending.subjectList : (trendingData.subjectList || [])
       }
     };
 
