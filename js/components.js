@@ -233,11 +233,12 @@ function createToastContainer() {
 }
 
 function errorState(message, retryFn) {
-  const retryButton = retryFn ? `<button class="cs-btn cs-btn-primary" onclick="(${retryFn.toString()})()"><i class="fas fa-redo"></i> Retry</button>` : '';
+  window.__hemoraRetry = typeof retryFn === 'function' ? retryFn : null;
+  const retryButton = retryFn ? '<button class="cs-btn cs-btn-primary" onclick="window.__hemoraRetry && window.__hemoraRetry()"><i class="fas fa-redo"></i> Try again</button>' : '';
   return `
     <div class="cs-error-state">
       <i class="fas fa-exclamation-circle"></i>
-      <h3>Something went wrong</h3>
+      <h3>We could not load this</h3>
       <p>${escapeHtml(message)}</p>
       ${retryButton}
     </div>

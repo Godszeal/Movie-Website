@@ -59,10 +59,12 @@ async function fetchJson(url, signal) {
   try {
     data = text ? JSON.parse(text) : { status: true, data: {} };
   } catch {
-    throw new Error('Invalid response from server');
+    throw new Error('We could not reach the movie service. Please try again in a moment.');
   }
   if (!response.ok || data?.status === false) {
     const message = data?.message || data?.error || response.statusText || 'Request failed';
+    if (response.status === 429) throw new Error('Hemora is very busy right now. Please try again in a little while.');
+    if (response.status >= 500) throw new Error('The movie service is having a problem. Please try again shortly.');
     throw new Error(`HTTP ${response.status}: ${message}`);
   }
   return data;
@@ -158,7 +160,7 @@ function getDetails(subjectId) {
 
 function getDetailsFresh(subjectId) {
   if (!subjectId) throw new Error('subjectId is required');
-  return request('item-details', { subjectId }, { fresh: true });
+  return request('item-details', { subjectId });
 }
 
 function getRecommendations(subjectId, page, perPage) {

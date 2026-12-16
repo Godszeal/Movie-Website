@@ -122,7 +122,7 @@
     Object.keys(all).forEach(function (k) {
       if (all[k].subjectType === 2) found[k] = found[k] || { id: k, title: all[k].title, poster: all[k].poster };
     });
-    return Object.keys(found).slice(0, 15).map(function (k) { return found[k]; });
+    return Object.keys(found).slice(0, 8).map(function (k) { return found[k]; });
   }
 
   function addNotification(n) {
@@ -141,7 +141,7 @@
     if (!api || navigator.onLine === false) return 0;
     var stampKey = P.key('lastcheck');
     var force = opts && opts.force;
-    if (!force && Date.now() - Number(localStorage.getItem(stampKey) || 0) < 3 * 3600 * 1000) return 0;
+    if (!force && Date.now() - Number(localStorage.getItem(stampKey) || 0) < 6 * 3600 * 1000) return 0;
     try { localStorage.setItem(stampKey, String(Date.now())); } catch (e) {}
     var seen = getJson(P.key('seen'), {});
     var added = 0;
