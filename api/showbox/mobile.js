@@ -18,8 +18,17 @@ function md5(v) { return crypto.createHash("md5").update(v).digest("hex"); }
 function clientToken(ts) { const s = String(ts); return s + "," + md5(s.split("").reverse().join("")); }
 function signature(method, url, body, ts) {
   const u = new URL(url);
-  const pairs = [...u.searchParams.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const path = u.pathname + (pairs.length ? "?" + pairs.map(([k,v]) => k + "=" + v).join("&") : "");
+  let path = u.pathname || "/";
+  if (u.search && u.search.length > 1) {
+    const pairs = [];
+    for (const part of u.search.slice(1).split("&")) {
+      if (!part) continue;
+      const i = part.indexOf("=");
+      pairs.push(i === -1 ? [part, ""] : [part.slice(0, i), part.slice(i + 1)]);
+    }
+    pairs.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    path += "?" + pairs.map(([k,v]) => k + "=" + v).join("&");
+  }
   const bodyText = body == null ? "" : body;
   const canonical = [
     method.toUpperCase(), "application/json", "application/json",
