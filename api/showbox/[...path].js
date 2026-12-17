@@ -1,5 +1,5 @@
 // ShowBox / MovieBox API — Vercel serverless integration.
-const mobileHandler = require('./mobile');
+const mobileHandler = require('../../lib/showbox-mobile');
 // The upstream is called only from this server-side function.
 const H5_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
 const WEB_HOST = process.env.MOVIEBOX_HOST || 'moviebox.ph';
