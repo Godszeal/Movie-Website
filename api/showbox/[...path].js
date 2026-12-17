@@ -1,4 +1,5 @@
-// ShowBox / MovieBox H5 API — Vercel serverless integration.
+// ShowBox / MovieBox API — Vercel serverless integration.
+const mobileHandler = require('./mobile');
 // The upstream is called only from this server-side function.
 const H5_BASE = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
 const WEB_HOST = process.env.MOVIEBOX_HOST || 'moviebox.ph';
@@ -175,8 +176,8 @@ module.exports = async function showboxHandler(req, res) {
     res.setHeader('Allow', 'GET, OPTIONS');
     return res.end();
   }
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET, OPTIONS');
+  if (!['GET', 'POST'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
     return send(res, 405, { error: 'Method not allowed' });
   }
 
@@ -197,6 +198,7 @@ module.exports = async function showboxHandler(req, res) {
       });
     }
     if (path === '/health') return send(res, 200, { ok: true, upstream: H5_BASE });
+    if (path.startsWith('/mob/')) return mobileHandler(req, res, path, paramsFrom(requestUrl));
     const result = await dispatch(path, paramsFrom(requestUrl));
     return send(res, result.status, result.data);
   } catch (error) {
