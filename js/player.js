@@ -11,13 +11,13 @@ var currentSeason = 0;
 var currentEpisode = 0;
 var isSeries = false;
 var currentSeasons = [];
+var offlineRecord = null;
 var videoElement = null;
 let playerWrap = null;
 let subtitleRequestId = 0;
 let subtitleObjectUrl = null;
 
 async function initPlayer() {
-  components.toast('Loading player…', 'info', 1800);
   await cfg.loadConfig();
   const params = new URLSearchParams(window.location.search);
   currentSubjectId = params.get('id');
@@ -27,6 +27,30 @@ async function initPlayer() {
   const loadingEl = document.getElementById('watch-loading');
   const errorEl = document.getElementById('watch-error');
   const contentEl = document.getElementById('watch-content');
+
+  const offlineId = params.get('offline');
+  if (offlineId && window.HemoraDB) {
+    try {
+      const record = await HemoraDB.getItem(offlineId);
+      if (!record || record.status !== 'done') throw new Error('This download is not available on this device.');
+      offlineRecord = record;
+      currentSubjectId = String(record.subjectId);
+      currentDetailPath = record.detailPath;
+      currentSubject = { title: record.title + (record.epLabel ? ' · ' + record.epLabel : '') };
+      isSeries = false; currentSeason = 0; currentEpisode = 0;
+      if (loadingEl) loadingEl.style.display = 'block';
+      await loadMedia();
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (contentEl) contentEl.style.display = 'block';
+      renderPlayerInfo(currentSubject, {});
+      const back = document.querySelector('#media-info a.cs-btn');
+      if (back) { back.href = 'downloads.html'; back.innerHTML = '<i class="fas fa-arrow-left"></i> Back to Downloads'; }
+    } catch (err) {
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (errorEl) { errorEl.style.display = 'block'; errorEl.querySelector('p').textContent = err.message || 'Something went wrong.'; }
+    }
+    return;
+  }
 
   if (!currentSubjectId) {
     if (loadingEl) loadingEl.style.display = 'none';
@@ -87,7 +111,9 @@ async function loadMedia() {
         <p>Unable to load video</p>
       </div>
       <div class="cs-player-center">
+        <button type="button" class="nf-skip" data-skip="-10" aria-label="Back 10 seconds"><i class="fas fa-rotate-left"></i><span>10</span></button>
         <button class="cs-player-big-play" id="big-play-btn" aria-label="Play"><i class="fas fa-play"></i></button>
+        <button type="button" class="nf-skip" data-skip="10" aria-label="Forward 10 seconds"><i class="fas fa-rotate-right"></i><span>10</span></button>
       </div>
       <div class="cs-player-controls" id="player-controls">
         <div class="cs-player-progress" id="progress-bar">
@@ -130,6 +156,7 @@ async function loadMedia() {
   `;
 
   try {
+    if (offlineRecord) { setupPlayer(null); return; }
     const mediaData = await api.getMedia(currentSubjectId, currentDetailPath, currentSeason, currentEpisode);
     currentMedia = mediaData;
     setupPlayer(mediaData);
@@ -146,17 +173,20 @@ function setupPlayer(mediaData) {
   playerWrap = document.getElementById('player-wrap');
   if (!videoElement || !playerWrap) return;
 
-  const streamVariants = utils.getMediaVariants ? utils.getMediaVariants(mediaData, 'stream') : [];
-  const downloadVariants = utils.getDownloadVariants ? utils.getDownloadVariants(mediaData) : [];
+  const offline = offlineRecord;
+  const streamVariants = offline ? [] : (utils.getMediaVariants ? utils.getMediaVariants(mediaData, 'stream') : []);
+  const downloadVariants = offline ? [] : (utils.getDownloadVariants ? utils.getDownloadVariants(mediaData) : []);
   const requestedQuality = new URLSearchParams(window.location.search).get('quality');
   const qualityMatches = variant => requestedQuality && String(variant.quality || variant.resolution).toLowerCase().replace(/p$/, '') === String(requestedQuality).toLowerCase().replace(/p$/, '');
   let selectedStream = streamVariants.find(qualityMatches) || streamVariants[0] || null;
-  let streamCandidates = selectedStream && utils.getStreamSources ? utils.getStreamSources(selectedStream.rawUrl) : (utils.getStreamCandidates ? utils.getStreamCandidates(mediaData) : [utils.getStreamUrl(mediaData)].filter(Boolean));
+  let streamCandidates = offline ? ['/offline-media/' + encodeURIComponent(offline.id)] : selectedStream && utils.getStreamSources ? utils.getStreamSources(selectedStream.rawUrl) : (utils.getStreamCandidates ? utils.getStreamCandidates(mediaData) : [utils.getStreamUrl(mediaData)].filter(Boolean));
   let streamIndex = 0;
-  const subtitles = utils.getSubtitleTracks ? utils.getSubtitleTracks(mediaData) : utils.getSubtitles(mediaData);
+  const subtitles = offline
+    ? (offline.subtitles || []).map(track => ({ label: track.label, language: track.language, format: track.format, url: URL.createObjectURL(new Blob([track.text], { type: 'text/plain' })) }))
+    : (utils.getSubtitleTracks ? utils.getSubtitleTracks(mediaData) : utils.getSubtitles(mediaData));
   const qualityBtn = document.getElementById('quality-btn');
   const setQualityLabel = quality => { if (qualityBtn) qualityBtn.textContent = quality || 'Auto'; };
-  setQualityLabel(selectedStream?.quality || 'Auto');
+  setQualityLabel(offline ? (offline.quality || 'Saved') : (selectedStream?.quality || 'Auto'));
 
   const applyStreamVariant = variant => {
     if (!variant || !videoElement) return;
@@ -198,6 +228,13 @@ function setupPlayer(mediaData) {
         const fallbackTitle = `${utils.getSiteName ? utils.getSiteName() : (cfg.get('site.name') || 'CineMind')} Movie`;
         const selected = await components.chooseQuality({ mode: 'download', title: `${utils.getTitle(currentSubject) || fallbackTitle}${isSeries ? ` · S${currentSeason}E${currentEpisode}` : ''}`, variants: downloadVariants });
         if (!selected) return;
+        if (window.HemoraOffline && HemoraOffline.supported()) {
+          try {
+            const result = await HemoraOffline.start({ subject: currentSubject, subjectId: currentSubjectId, detailPath: currentDetailPath, season: isSeries ? currentSeason : 0, episode: isSeries ? currentEpisode : 0, quality: selected.quality, rawUrl: selected.rawUrl, subtitles });
+            components.toast(result.already ? 'Already saved. Find it in Downloads.' : 'Saving to Downloads. Keep Hemora open until it finishes.', 'success', 3500);
+          } catch (error) { components.toast(error.message || 'Could not start the download.', 'error'); }
+          return;
+        }
         const url = utils.withDownloadFilename(selected.url, utils.getTitle(currentSubject) || fallbackTitle, isSeries ? currentSeason : undefined, isSeries ? currentEpisode : undefined, selected.quality);
         if (!url) { components.toast('Download is not available for this episode.', 'error'); return; }
         components.toast(`Preparing ${selected.quality} download…`, 'info', 1800);
@@ -210,6 +247,8 @@ function setupPlayer(mediaData) {
         anchor.click();
         anchor.remove();
       });
+    } else if (offline) {
+      downloadBtn.style.display = 'none';
     } else {
       downloadBtn.disabled = true;
       downloadBtn.title = 'Download is not available for this episode';
@@ -224,6 +263,7 @@ function setupPlayer(mediaData) {
   videoElement.addEventListener('loadedmetadata', () => {
     const durationEl = document.getElementById('duration');
     if (durationEl) durationEl.textContent = formatTime(videoElement.duration);
+    resumeSavedPosition();
   });
 
   videoElement.addEventListener('timeupdate', () => {
@@ -236,7 +276,11 @@ function setupPlayer(mediaData) {
     }
     if (currentTimeEl) currentTimeEl.textContent = formatTime(videoElement.currentTime);
     savePlaybackPosition();
+    trackProgress(false);
   });
+  ['pause', 'ended'].forEach(name => videoElement.addEventListener(name, () => trackProgress(true)));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) trackProgress(true); });
+  window.addEventListener('pagehide', () => trackProgress(true));
 
   videoElement.addEventListener('progress', () => {
     if (!videoElement || !videoElement.buffered.length) return;
@@ -457,7 +501,38 @@ function setupPlayerControls() {
 
   playPauseBtn?.addEventListener('click', togglePlay);
   bigPlayBtn?.addEventListener('click', togglePlay);
-  videoElement?.addEventListener('click', togglePlay);
+  const touch = window.matchMedia('(hover: none)').matches;
+  let idleTimer = null;
+  // Controls fade out while playing; any tap or pointer move brings them back.
+  const wake = () => {
+    playerWrap?.classList.remove('nf-idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      const menuOpen = playerWrap?.querySelector('.cs-speed-menu.open, .cs-subtitle-menu.open');
+      if (videoElement && !videoElement.paused && !menuOpen) playerWrap?.classList.add('nf-idle');
+      else wake();
+    }, 3000);
+  };
+  videoElement?.addEventListener('click', () => {
+    if (!touch || videoElement.paused) { togglePlay(); wake(); return; }
+    if (playerWrap?.classList.contains('nf-idle')) wake();
+    else playerWrap?.classList.add('nf-idle');
+  });
+  playerWrap?.addEventListener('pointermove', wake);
+  playerWrap?.querySelector('.cs-player-controls')?.addEventListener('click', wake);
+  videoElement?.addEventListener('play', () => {
+    if (bigPlayBtn) { bigPlayBtn.innerHTML = '<i class="fas fa-pause"></i>'; bigPlayBtn.setAttribute('aria-label', 'Pause'); }
+    wake();
+  });
+  videoElement?.addEventListener('pause', () => {
+    if (bigPlayBtn) { bigPlayBtn.innerHTML = '<i class="fas fa-play"></i>'; bigPlayBtn.setAttribute('aria-label', 'Play'); }
+    wake();
+  });
+  playerWrap?.querySelectorAll('.nf-skip').forEach(button => button.addEventListener('click', event => {
+    event.stopPropagation();
+    if (videoElement?.duration) videoElement.currentTime = Math.min(videoElement.duration, Math.max(0, videoElement.currentTime + Number(button.dataset.skip)));
+    wake();
+  }));
 
   progressBar?.addEventListener('click', (e) => {
     if (!videoElement || !videoElement.duration) return;
@@ -507,8 +582,8 @@ function setupPlayerControls() {
     document.getElementById('subtitle-menu')?.classList.remove('open');
   });
 
-  playerWrap?.addEventListener('dblclick', () => {
-    if (!document.fullscreenElement) {
+  playerWrap?.addEventListener('dblclick', event => {
+    if (!event.target.closest('button') && !document.fullscreenElement) {
       playerWrap?.requestFullscreen().catch(() => {});
     }
   });
@@ -549,6 +624,73 @@ function formatTime(seconds) {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
+var resumed = false;
+var queuedNext = false;
+var finishedMark = false;
+
+function progressEntry() {
+  if (!videoElement || !currentSubjectId || !videoElement.duration || !isFinite(videoElement.duration)) return null;
+  const rec = offlineRecord;
+  const season = rec ? rec.season : (isSeries ? currentSeason : 0);
+  const episode = rec ? rec.episode : (isSeries ? currentEpisode : 0);
+  return {
+    subjectId: currentSubjectId,
+    detailPath: currentDetailPath || '',
+    title: rec ? rec.title : (utils.getTitle(currentSubject) || ''),
+    poster: rec ? (rec.posterUrl || '') : (utils.getPoster ? utils.getPoster(currentSubject) : ''),
+    subjectType: season ? 2 : 1,
+    season, episode,
+    t: videoElement.currentTime,
+    dur: videoElement.duration,
+    offlineId: rec ? rec.id : null
+  };
+}
+
+function nextEpisodeAfter(season, episode) {
+  if (!season || !episode) return null;
+  let upcoming = null;
+  currentSeasons.forEach((s, i) => {
+    const n = getSeasonNumber(s, i);
+    const count = getSeasonEpisodes(s).length;
+    if (n === season && episode < count) upcoming = upcoming || { season: n, episode: episode + 1 };
+  });
+  if (upcoming) return upcoming;
+  let best = 0;
+  currentSeasons.forEach((s, i) => { const n = getSeasonNumber(s, i); if (n > season && getSeasonEpisodes(s).length && (!best || n < best)) best = n; });
+  return best ? { season: best, episode: 1 } : null;
+}
+
+function trackProgress(force) {
+  if (!window.HemoraActivity) return;
+  const entry = progressEntry();
+  if (!entry || entry.t < 1) return;
+  const left = entry.dur - entry.t;
+  if (entry.t / entry.dur > 0.93 || (entry.dur > 300 && left < 60)) {
+    if (!finishedMark) {
+      HemoraActivity.finish(entry, nextEpisodeAfter(entry.season, entry.episode));
+      finishedMark = true;
+    }
+    return;
+  }
+  HemoraActivity.record(entry, force);
+  if (offlineRecord && offlineRecord.season && entry.t / entry.dur > 0.8 && !queuedNext && window.HemoraOffline && HemoraOffline.queueNext) {
+    queuedNext = true;
+    HemoraOffline.queueNext(offlineRecord);
+  }
+}
+
+function resumeSavedPosition() {
+  if (resumed || !window.HemoraActivity || !videoElement) return;
+  resumed = true;
+  const rec = offlineRecord;
+  const saved = HemoraActivity.get(currentSubjectId, rec ? rec.season : currentSeason, rec ? rec.episode : currentEpisode);
+  const dur = videoElement.duration;
+  if (saved && dur && saved.t > Math.min(15, dur * 0.1) && saved.t < dur * 0.93) {
+    try { videoElement.currentTime = saved.t; } catch (e) { return; }
+    components.toast('Resuming from ' + formatTime(saved.t), 'info', 2500);
+  }
+}
+
 function savePlaybackPosition() {
   if (!videoElement || !currentSubjectId) return;
   const key = `cinemind_position_${currentSubjectId}_${currentSeason}_${currentEpisode}`;
@@ -571,6 +713,16 @@ function renderPlayerInfo(subject, fullData) {
     ${isSeries ? renderEpisodePicker(subject, fullData) : ''}
   `;
   bindEpisodePicker();
+
+  // Watch screen: title next to the back arrow, episodes only for series
+  document.body.classList.toggle('nf-series', isSeries);
+  const navLeft = document.querySelector('.cs-nav-left');
+  if (navLeft && !navLeft.querySelector('.nf-watch-title')) {
+    const heading = document.createElement('span');
+    heading.className = 'nf-watch-title';
+    heading.textContent = seasonEp ? `${title} · ${seasonEp}` : title;
+    navLeft.appendChild(heading);
+  }
 }
 
 function getSeasonNumber(season, index) {

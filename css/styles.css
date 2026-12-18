@@ -1,6 +1,6 @@
 /* CineMind numbered style registry.
    Change theme.styleId in config.json to switch styles. Add style 8+ below later. */
-:root[data-style-id="1"] { --style-shadow: 0 18px 48px rgba(0,0,0,.28); --style-card-radius: 12px; --style-accent-glow: rgba(229,9,20,.18); }
+:root[data-style-id="1"] { --style-shadow: 0 18px 48px rgba(0,0,0,.28); --style-card-radius: 12px; --style-accent-glow: rgba(37,99,235,.18); }
 :root[data-style-id="2"] { --color-primary: #7c5cff; --color-accentColor: #a78bfa; --style-shadow: 0 18px 48px rgba(64,42,150,.32); --style-card-radius: 16px; --style-accent-glow: rgba(124,92,255,.2); }
 :root[data-style-id="3"] { --color-primary: #00b8a9; --color-accentColor: #00d8c8; --style-shadow: 0 16px 44px rgba(0,184,169,.2); --style-card-radius: 10px; --style-accent-glow: rgba(0,184,169,.16); }
 :root[data-style-id="4"] { --color-primary: #ff8a3d; --color-accentColor: #ffb36b; --style-shadow: 0 18px 42px rgba(255,118,45,.22); --style-card-radius: 6px; --style-accent-glow: rgba(255,138,61,.17); }

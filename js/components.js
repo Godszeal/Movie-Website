@@ -23,9 +23,13 @@ function movieCard(item, options) {
   const detailPath = utils.getDetailPath(item);
   const fallback = options.fallback || '';
 
-  if (!subjectId && !detailPath) return '';
+  // A detail path is not a ShowBox subject ID. Never send it to /detail.
+  if (!subjectId) {
+    console.warn('[Hemora] Skipping catalog card without a subject ID:', title, item);
+    return '';
+  }
 
-  const href = `details.html?id=${encodeURIComponent(subjectId || detailPath)}`;
+  const href = `details.html?id=${encodeURIComponent(subjectId)}`;
   const badge = isSeries ? '<span class="cs-badge cs-badge-series">Series</span>' : '<span class="cs-badge cs-badge-movie">Movie</span>';
 
   return `
@@ -81,12 +85,11 @@ function heroCarousel(items, options) {
     const rating = utils.getRating(item);
     const year = utils.getYear(item);
     const subjectId = utils.getSubjectId(item);
-    const detailPath = utils.getDetailPath(item);
-    const href = `details.html?id=${encodeURIComponent(subjectId || detailPath)}`;
+    const href = subjectId ? `details.html?id=${encodeURIComponent(subjectId)}` : '';
     const activeClass = index === 0 ? 'active' : '';
     return `
       <div class="cs-hero-slide ${activeClass}" data-index="${index}">
-        <div class="cs-hero-backdrop" style="background-image: url('${escapeHtml(utils.imageUrl(backdrop, poster || ''))}')"></div>
+        <div class="cs-hero-backdrop" ${index === 0 ? `style="background-image: url('${escapeHtml(utils.imageUrl(backdrop, poster || ''))}')"` : `data-bg="${escapeHtml(utils.imageUrl(backdrop, poster || ''))}"`}></div>
         <div class="cs-hero-gradient"></div>
         <div class="cs-hero-content">
           <h1 class="cs-hero-title">${escapeHtml(title)}</h1>
@@ -95,10 +98,10 @@ function heroCarousel(items, options) {
             ${rating ? `<span><i class="fas fa-star"></i> ${utils.formatRating(rating)}</span>` : ''}
           </div>
           <p class="cs-hero-desc">${escapeHtml(description.substring(0, 200))}${description.length > 200 ? '...' : ''}</p>
-          <div class="cs-hero-actions">
-            <a href="${href}" class="cs-btn cs-btn-primary"><i class="fas fa-play"></i> Watch Now</a>
-            <a href="${href}" class="cs-btn cs-btn-secondary"><i class="fas fa-info-circle"></i> Details</a>
-          </div>
+          ${subjectId ? `<div class="cs-hero-actions">
+            <a href="${href}" class="cs-btn cs-btn-primary"><i class="fas fa-play"></i> Play</a>
+            <a href="${href}" class="cs-btn cs-btn-secondary"><i class="fas fa-info-circle"></i> More Info</a>
+          </div>` : ''}
         </div>
       </div>
     `;
@@ -233,11 +236,12 @@ function createToastContainer() {
 }
 
 function errorState(message, retryFn) {
-  const retryButton = retryFn ? `<button class="cs-btn cs-btn-primary" onclick="(${retryFn.toString()})()"><i class="fas fa-redo"></i> Retry</button>` : '';
+  window.__hemoraRetry = typeof retryFn === 'function' ? retryFn : null;
+  const retryButton = retryFn ? '<button class="cs-btn cs-btn-primary" onclick="window.__hemoraRetry && window.__hemoraRetry()"><i class="fas fa-redo"></i> Try again</button>' : '';
   return `
     <div class="cs-error-state">
       <i class="fas fa-exclamation-circle"></i>
-      <h3>Something went wrong</h3>
+      <h3>We could not load this</h3>
       <p>${escapeHtml(message)}</p>
       ${retryButton}
     </div>

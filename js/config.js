@@ -14,8 +14,8 @@ async function loadConfig() {
   state.loading = true;
   state.loadPromise = (async () => {
     try {
-      const separator = CONFIG_PATH.includes('?') ? '&' : '?';
-      const response = await fetch(`${CONFIG_PATH}${separator}_config=${Date.now()}`, { cache: 'no-store' });
+      // Served instantly from the service worker / browser cache and refreshed behind the scenes.
+      const response = await fetch(CONFIG_PATH);
       if (!response.ok) {
         throw new Error(`Failed to load config.json: ${response.status} ${response.statusText}`);
       }
@@ -86,7 +86,7 @@ function applyTheme(theme) {
 function updateMeta(site, seo) {
   site = site || {};
   seo = seo || {};
-  const siteName = site.name || site.shortName || 'CineMind';
+  const siteName = site.name || site.shortName || 'Hemora';
   const description = site.description || seo.defaultDescription || '';
   const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const pageTitles = {

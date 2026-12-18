@@ -14,24 +14,35 @@
   <meta name="twitter:description" content="" id="twitter-description" />
   <meta name="twitter:image" content="" id="twitter-image" />
   <title id="page-title">Loading...</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" id="favicon" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" type="image/svg+xml" href="/assets/hemora-favicon.svg" id="favicon" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#141414" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hemora" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/styles.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/responsive.css?v=media-routing-1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css?v=p11" />
+  <link rel="stylesheet" href="css/styles.css?v=p11" />
+  <link rel="stylesheet" href="css/responsive.css?v=p11" />
+  <link rel="stylesheet" href="css/netflix.css?v=p11" />
 </head>
 <body>
   <nav class="cs-nav" id="navbar">
     <div class="cs-nav-left">
-      <a href="index.html" class="cs-logo" data-site-name>CineMind</a>
+      <a href="index.html" class="cs-logo cs-logo-link" aria-label="Hemora home"><img class="cs-logo-image" src="/assets/hemora-logo.svg" alt="Hemora" /></a>
       <ul class="cs-nav-links" id="nav-links">
         <li><a href="index.html">Home</a></li>
         <li><a href="search.html?type=movie">Movies</a></li>
         <li><a href="search.html?type=series">Series</a></li>
         <li><a href="search.html?section=trending">Trending</a></li>
         <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
       </ul>
     </div>
     <div class="cs-nav-right">
@@ -78,8 +89,8 @@
   <footer class="cs-footer" id="footer">
     <div class="cs-footer-content">
       <div class="cs-footer-brand">
-        <div class="cs-logo" data-site-name>CineMind</div>
-        <p data-site-description>Discover and stream the latest movies and TV series.</p>
+        <div class="cs-logo cs-footer-logo"><img class="cs-logo-image" src="/assets/hemora-logo.svg" alt="Hemora" /></div>
+        <p data-site-description>Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place.</p>
       </div>
       <div>
         <h4>Navigation</h4>
@@ -93,22 +104,30 @@
         <h4>Account</h4>
         <ul class="cs-footer-links">
           <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
           <li><a href="search.html">Search</a></li>
         </ul>
       </div>
     </div>
+    <div class="cs-footer-social" id="footer-social" aria-label="Social media"></div>
     <div class="cs-footer-bottom">
-      <p id="footer-text">© 2026 CineMind. All rights reserved.</p>
+      <p class="nf-made">Made with <span class="nf-heart" aria-label="love">❤️</span> for great entertainment</p>
+      <p class="nf-made">Built and powered by <a class="nf-hems" href="https://hemsdigital.com.ng" target="_blank" rel="noopener">Hems Digital</a></p>
+      <p id="footer-text" class="nf-copy">© 2026 Hemora. All rights reserved.</p>
     </div>
   </footer>
 
   <div id="toast-container" class="cs-toast-container"></div>
 
-  <script src="js/config.js?v=media-routing-1"></script>
-  <script src="js/app.js?v=media-routing-1"></script>
-  <script src="js/utils.js?v=media-routing-1"></script>
-  <script src="js/api.js?v=media-routing-1"></script>
-  <script src="js/components.js?v=media-routing-1"></script>
-  <script src="js/details.js?v=media-routing-1"></script>
+  <script defer src="js/config.js?v=p11"></script>
+  <script defer src="js/app.js?v=p11"></script>
+  <script defer src="js/utils.js?v=p11"></script>
+  <script defer src="js/api.js?v=p11"></script>
+  <script defer src="js/components.js?v=p11"></script>
+  <script defer src="js/profiles.js?v=p11"></script>
+  <script defer src="js/activity.js?v=p11"></script>
+  <script defer src="js/offline-db.js?v=p11"></script>
+  <script defer src="js/offline.js?v=p11"></script>
+  <script defer src="js/details.js?v=p11"></script>
 </body>
 </html>

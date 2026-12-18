@@ -3,34 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-  <meta name="description" content="Discover and stream the latest movies and TV series on CineMind." />
+  <meta name="description" content="Discover and stream the latest movies and TV series on Hemora." />
   <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="CineMind - Stream Movies & TV Series" />
-  <meta property="og:description" content="Discover and stream the latest movies and TV series." />
+  <meta property="og:title" content="Hemora - Stream Movies & TV Series" />
+  <meta property="og:description" content="Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/assets/favicon.png" />
+  <meta property="og:url" content="https://hemora.com.ng/" />
+  <meta property="og:image" content="/assets/hemora-favicon.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="CineMind - Stream Movies & TV Series" />
-  <meta name="twitter:description" content="Discover and stream the latest movies and TV series." />
-  <title>CineMind - Stream Movies & TV Series</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="twitter:title" content="Hemora - Stream Movies & TV Series" />
+  <meta name="twitter:description" content="Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place." />
+  <title>Hemora - Stream Movies & TV Series</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/hemora-favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#141414" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hemora" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/styles.css?v=media-routing-1" />
-  <link rel="stylesheet" href="css/responsive.css?v=media-routing-1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css?v=p11" />
+  <link rel="stylesheet" href="css/styles.css?v=p11" />
+  <link rel="stylesheet" href="css/responsive.css?v=p11" />
+  <link rel="stylesheet" href="css/netflix.css?v=p11" />
 </head>
 <body>
   <nav class="cs-nav" id="navbar">
     <div class="cs-nav-left">
-      <a href="index.html" class="cs-logo" data-site-name>CineMind</a>
+      <a href="index.html" class="cs-logo cs-logo-link" aria-label="Hemora home"><img class="cs-logo-image" src="/assets/hemora-logo.svg" alt="Hemora" /></a>
       <ul class="cs-nav-links" id="nav-links">
         <li><a href="index.html" class="active">Home</a></li>
         <li><a href="search.html?type=movie">Movies</a></li>
         <li><a href="search.html?type=series">Series</a></li>
         <li><a href="search.html?section=trending">Trending</a></li>
         <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
       </ul>
     </div>
     <div class="cs-nav-right">
@@ -51,15 +63,15 @@
   </nav>
 
   <main class="cs-main" id="main-content">
-    <div id="hero-container"></div>
-    <div id="sections-container"></div>
+    <div id="hero-container"><div class="cs-hero cs-skeleton nf-ph"><div class="cs-hero-backdrop cs-skeleton-backdrop"></div><div class="cs-hero-gradient"></div></div></div>
+    <div id="sections-container"><section class="cs-carousel-section nf-ph"><div class="cs-section-header"><div class="cs-skeleton-title" style="width:160px;height:20px"></div></div><div class="cs-carousel"><div class="cs-carousel-track"><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div></div></div></section><section class="cs-carousel-section nf-ph"><div class="cs-section-header"><div class="cs-skeleton-title" style="width:160px;height:20px"></div></div><div class="cs-carousel"><div class="cs-carousel-track"><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div></div></div></section><section class="cs-carousel-section nf-ph"><div class="cs-section-header"><div class="cs-skeleton-title" style="width:160px;height:20px"></div></div><div class="cs-carousel"><div class="cs-carousel-track"><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div><div class="cs-movie-card cs-skeleton"><div class="cs-card-poster cs-skeleton-poster"></div></div></div></div></section></div>
   </main>
 
   <footer class="cs-footer" id="footer">
     <div class="cs-footer-content">
       <div class="cs-footer-brand">
-        <div class="cs-logo" data-site-name>CineMind</div>
-        <p data-site-description>Discover and stream the latest movies and TV series. Your premium destination for entertainment.</p>
+        <div class="cs-logo cs-footer-logo"><img class="cs-logo-image" src="/assets/hemora-logo.svg" alt="Hemora" /></div>
+        <p data-site-description>Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place. Your premium destination for entertainment.</p>
       </div>
       <div>
         <h4>Navigation</h4>
@@ -74,22 +86,28 @@
         <h4>Account</h4>
         <ul class="cs-footer-links">
           <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
           <li><a href="search.html">Search</a></li>
         </ul>
       </div>
     </div>
+    <div class="cs-footer-social" id="footer-social" aria-label="Social media"></div>
     <div class="cs-footer-bottom">
-      <p id="footer-text">© 2026 CineMind. All rights reserved.</p>
+      <p class="nf-made">Made with <span class="nf-heart" aria-label="love">❤️</span> for great entertainment</p>
+      <p class="nf-made">Built and powered by <a class="nf-hems" href="https://hemsdigital.com.ng" target="_blank" rel="noopener">Hems Digital</a></p>
+      <p id="footer-text" class="nf-copy">© 2026 Hemora. All rights reserved.</p>
     </div>
   </footer>
 
   <div id="toast-container" class="cs-toast-container"></div>
 
-  <script src="js/config.js?v=media-routing-1"></script>
-  <script src="js/app.js?v=media-routing-1"></script>
-  <script src="js/utils.js?v=media-routing-1"></script>
-  <script src="js/api.js?v=media-routing-1"></script>
-  <script src="js/components.js?v=media-routing-1"></script>
-  <script src="js/home.js?v=media-routing-1"></script>
+  <script defer src="js/config.js?v=p11"></script>
+  <script defer src="js/app.js?v=p11"></script>
+  <script defer src="js/utils.js?v=p11"></script>
+  <script defer src="js/api.js?v=p11"></script>
+  <script defer src="js/components.js?v=p11"></script>
+  <script defer src="js/profiles.js?v=p11"></script>
+  <script defer src="js/activity.js?v=p11"></script>
+  <script defer src="js/home.js?v=p11"></script>
 </body>
 </html>

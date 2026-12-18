@@ -12,12 +12,159 @@ async function initApp() {
   initMobileMenu();
   initWatchlistNav();
   initFooter();
+  initSocialLinks();
+  initNavScroll();
+  initNavSearchLink();
+  initPrefetch();
+  loadOfflineModules();
+  initPwa();
+}
+
+// Pages that do not need the download engine load it once the browser is idle,
+// so it never slows the first paint. It also resumes interrupted downloads.
+function loadOfflineModules() {
+  if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
+  idle(() => {
+    ['js/offline-db.js?v=p11', 'js/offline.js?v=p11'].forEach(src => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      document.head.appendChild(script);
+    });
+  }, { timeout: 4000 });
+}
+
+// Load a title's data as soon as a finger or mouse lands on it, so the page opens instantly.
+function initPrefetch() {
+  const warm = event => {
+    const link = event.target.closest && event.target.closest('a[href*="details.html?id="]');
+    if (!link) return;
+    const id = new URL(link.href, location.href).searchParams.get('id');
+    const api = window.CineMind && window.CineMind.api;
+    if (id && api && api.prefetchTitle) api.prefetchTitle(id);
+  };
+  document.addEventListener('pointerdown', warm, { passive: true });
+  document.addEventListener('mouseover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+}
+
+// App install + offline support.
+let installPrompt = null;
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function initPwa() {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    let registered = false;
+    const register = () => { if (registered) return; registered = true; navigator.serviceWorker.register('/sw.js').catch(() => {}); };
+    if (document.readyState === 'complete') register();
+    else { window.addEventListener('load', register); setTimeout(register, 3000); }
+  }
+  initInstallCard();
+  const right = document.querySelector('.cs-nav-right');
+  if (!right || isStandalone()) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'nf-install';
+  button.hidden = true;
+  button.innerHTML = '<i class="fas fa-download"></i><span>Install app</span>';
+  right.prepend(button);
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  if (isIos) button.hidden = false;
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; button.hidden = true; });
+  button.addEventListener('click', async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => {});
+      installPrompt = null;
+      button.hidden = true;
+    } else {
+      const toast = window.CineMind && window.CineMind.components && window.CineMind.components.toast;
+      if (toast) toast('Tap the Share button, then "Add to Home Screen".', 'info', 6000);
+    }
+  });
+}
+
+// Pop-up card that invites first-time visitors to install the app.
+function initInstallCard() {
+  if (isStandalone() || /watch\.html/.test(location.pathname)) return;
+  const DONE = 'hemora_installed';
+  try { if (localStorage.getItem(DONE) === '1') return; } catch (e) {}
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  let card = null;
+
+  const hide = remember => {
+    if (card) { card.classList.remove('show'); const c = card; setTimeout(() => c.remove(), 300); card = null; }
+  };
+
+  const show = () => {
+    if (card || isStandalone()) return;
+    card = document.createElement('div');
+    card.className = 'nf-install-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Install Hemora');
+    card.innerHTML =
+      '<img src="/assets/icons/icon-192.png" alt="" width="44" height="44" />' +
+      '<div class="nf-ic-text"><strong>Install Hemora</strong><span class="nf-ic-sub">Faster · Works offline · Free</span>' +
+      '<span class="nf-ic-steps" hidden>Tap <b>Share</b>, then <b>Add to Home Screen</b></span></div>' +
+      '<button type="button" class="nf-ic-install">' + (isIos ? 'How' : 'Install') + '</button>' +
+      '<button type="button" class="nf-ic-close" aria-label="Close"><i class="fas fa-xmark"></i></button>';
+    document.body.appendChild(card);
+    requestAnimationFrame(() => card && card.classList.add('show'));
+    card.querySelector('.nf-ic-close').addEventListener('click', () => hide(true));
+    card.querySelector('.nf-ic-install').addEventListener('click', async () => {
+      if (installPrompt) {
+        const prompt = installPrompt;
+        installPrompt = null;
+        prompt.prompt();
+        const choice = await prompt.userChoice.catch(() => null);
+        hide(!(choice && choice.outcome === 'accepted'));
+      } else if (isIos) {
+        card.querySelector('.nf-ic-steps').hidden = false;
+        card.querySelector('.nf-ic-sub').hidden = true;
+        card.querySelector('.nf-ic-install').style.display = 'none';
+      } else hide(false);
+    });
+  };
+
+  window.addEventListener('appinstalled', () => { try { localStorage.setItem(DONE, '1'); } catch (e) {} hide(false); });
+  if (isStandalone()) { try { localStorage.setItem(DONE, '1'); } catch (e) {} }
+  // Android/Chrome tells us when the app can be installed; iPhone has no such signal.
+  window.addEventListener('beforeinstallprompt', () => setTimeout(show, 3500));
+  if (isIos) setTimeout(show, 5000);
+}
+
+function initNavSearchLink() {
+  const right = document.querySelector('.cs-nav-right');
+  if (!right || !right.querySelector('.cs-search-box')) return;
+  const link = document.createElement('a');
+  link.href = 'search.html';
+  link.className = 'cs-nav-icon-btn nf-search-link';
+  link.setAttribute('aria-label', 'Search');
+  link.innerHTML = '<i class="fas fa-search"></i>';
+  right.prepend(link);
+}
+
+function initNavScroll() {
+  const nav = document.querySelector('.cs-nav');
+  if (!nav) return;
+  const update = () => nav.classList.toggle('scrolled', window.scrollY > 10);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 function initSiteIdentity(config) {
   const site = config.site || {};
   const footer = config.footer || {};
-  const siteName = site.name || site.shortName || 'CineMind';
+  const siteName = site.name || site.shortName || 'Hemora';
   const description = site.description || (config.seo && config.seo.defaultDescription) || '';
 
   document.querySelectorAll('[data-site-name]').forEach(element => {
@@ -31,7 +178,7 @@ function initSiteIdentity(config) {
   if (footerText && footer.text) {
     footerText.textContent = footer.text
       .replace(/\{siteName\}/g, siteName)
-      .replace(/CineMind/g, siteName);
+      .replace(/Hemora/g, siteName);
   }
 
 }
@@ -91,7 +238,7 @@ function initSearchSuggestions() {
         e.preventDefault();
         if (active) {
           active.click();
-        } else if (query.length >= 2) {
+        } else if (input.value.trim().length >= 2) {
           navigateToSearch(input.value.trim());
         }
       } else if (e.key === 'Escape') {
@@ -195,11 +342,11 @@ function initFooter() {
   const footerText = document.getElementById('footer-text');
   if (!footerText) return;
   const footerConfig = cfg.get('footer') || {};
-  const siteName = cfg.get('site.name') || cfg.get('site.shortName') || 'CineMind';
+  const siteName = cfg.get('site.name') || cfg.get('site.shortName') || 'Hemora';
   if (footerConfig.text) {
     footerText.textContent = footerConfig.text
       .replace(/\{siteName\}/g, siteName)
-      .replace(/CineMind/g, siteName);
+      .replace(/Hemora/g, siteName);
   }
 }
 
@@ -226,3 +373,22 @@ function formatRating(rating) {
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
+
+
+function initSocialLinks() {
+  const container = document.getElementById('footer-social');
+  if (!container) return;
+  const social = cfg.get('social') || {};
+  const links = [
+    ['telegram', 'Telegram', 'fa-telegram'],
+    ['whatsapp', 'WhatsApp', 'fa-whatsapp'],
+    ['youtube', 'YouTube', 'fa-youtube'],
+    ['twitter', 'X', 'fa-x-twitter'],
+    ['facebook', 'Facebook', 'fa-facebook-f'],
+    ['instagram', 'Instagram', 'fa-instagram'],
+    ['tiktok', 'TikTok', 'fa-tiktok']
+  ];
+  container.innerHTML = links.filter(([key]) => /^https:\/\//i.test(social[key] || '')).map(([key, label, icon]) =>
+    '<a class="cs-social-link" href="' + escapeHtml(social[key]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '"><i class="fab ' + icon + '"></i><span>' + label + '</span></a>'
+  ).join('');
+}

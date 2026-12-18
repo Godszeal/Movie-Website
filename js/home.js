@@ -4,33 +4,39 @@ var components = window.CineMind && window.CineMind.components;
 var cfg = window.CineMind && window.CineMind.config;
 
 async function initHome() {
-  await cfg.loadConfig();
+  // Ask for the movies straight away; the settings file loads alongside, not before.
+  const homepageRequest = api.getHomepage();
+  homepageRequest.catch(() => {});
+  const configReady = cfg.loadConfig().catch(() => {});
 
   const heroContainer = document.getElementById('hero-container');
   const sectionsContainer = document.getElementById('sections-container');
   if (!heroContainer || !sectionsContainer) return;
 
-  heroContainer.innerHTML = components.skeletonHero();
-  sectionsContainer.innerHTML = components.skeletonCard().repeat(6);
 
   try {
-    const [homepageResult, hotResult, trendingResult] = await Promise.allSettled([
-      api.getHomepage(),
-      api.getHotMoviesSeries(),
-      api.getTrending(0, 18)
+    // Render from the homepage response first. Only request separate feeds
+    // when the homepage payload does not contain them.
+    const homepageResponse = await homepageRequest;
+    const homepageData = homepageResponse?.data || {};
+    const needsHot = !homepageData.hotMoviesSeries?.movie?.length || !homepageData.hotMoviesSeries?.series?.length;
+    const needsTrending = !homepageData.trending?.subjectList?.length;
+
+    const [hotResult, trendingResult] = await Promise.all([
+      needsHot ? api.getHotMoviesSeries().catch(() => ({ data: {} })) : Promise.resolve({ data: {} }),
+      needsTrending ? api.getTrending(0, 18).catch(() => ({ data: {} })) : Promise.resolve({ data: {} })
     ]);
 
-    const homepageData = homepageResult.status === 'fulfilled' ? (homepageResult.value?.data || {}) : {};
-    const hotData = hotResult.status === 'fulfilled' ? (hotResult.value?.data || {}) : {};
-    const trendingData = trendingResult.status === 'fulfilled' ? (trendingResult.value?.data || {}) : {};
+    const hotData = hotResult?.data || {};
+    const trendingData = trendingResult?.data || {};
     const mergedData = {
       ...homepageData,
       hotMoviesSeries: {
-        movie: homepageData.hotMoviesSeries?.movie || hotData.movie || [],
-        series: homepageData.hotMoviesSeries?.series || hotData.tv || hotData.series || []
+        movie: homepageData.hotMoviesSeries?.movie?.length ? homepageData.hotMoviesSeries.movie : (hotData.movie || []),
+        series: homepageData.hotMoviesSeries?.series?.length ? homepageData.hotMoviesSeries.series : (hotData.tv || hotData.series || [])
       },
       trending: {
-        subjectList: homepageData.trending?.subjectList || trendingData.subjectList || []
+        subjectList: homepageData.trending?.subjectList?.length ? homepageData.trending.subjectList : (trendingData.subjectList || [])
       }
     };
 
@@ -38,6 +44,7 @@ async function initHome() {
       throw new Error('No movie data is available right now. Please try again later.');
     }
     renderHomepage(mergedData);
+    configReady.then(() => {});
   } catch (err) {
     console.error('Homepage error:', err);
     heroContainer.innerHTML = components.errorState(err.message, initHome);
@@ -111,11 +118,29 @@ function renderHomepage(data) {
     }
   });
 
+  if (window.HemoraActivity) {
+    const continueRow = HemoraActivity.continueSection();
+    if (continueRow) sectionsContainer.insertAdjacentHTML('afterbegin', continueRow);
+  }
+
   initCarousels();
+  document.querySelectorAll('#sections-container .cs-carousel-section').forEach((section, i) => {
+    if (i > 1) return;
+    section.querySelectorAll('img[loading="lazy"]').forEach((img, n) => { if (n < 7) img.loading = 'eager'; });
+  });
+}
+
+function loadLaterSlides() {
+  document.querySelectorAll('.cs-hero-backdrop[data-bg]').forEach(el => {
+    el.style.backgroundImage = `url('${el.dataset.bg}')`;
+    el.removeAttribute('data-bg');
+  });
 }
 
 function initHeroCarousel() {
   const slides = document.querySelectorAll('.cs-hero-slide');
+  (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(loadLaterSlides, { timeout: 3000 });
+  document.addEventListener('visibilitychange', loadLaterSlides, { once: true });
   const dotsContainer = document.getElementById('hero-dots');
   if (slides.length === 0) return;
 

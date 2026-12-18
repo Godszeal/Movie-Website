@@ -68,7 +68,26 @@ function getBackdrop(item) {
 }
 
 function getSubjectId(item) {
-  return resolveField(item, ['subjectId', 'subject_id', 'id']);
+  if (!item || typeof item !== 'object') return null;
+
+  // ShowBox responses are not perfectly consistent: some feeds put the
+  // subject identifier on the card, while others wrap the subject object.
+  const direct = resolveField(item, ['subjectId', 'subject_id', 'subjectID', 'id']);
+  if (direct !== null && typeof direct !== 'object') {
+    const value = String(direct).trim();
+    if (value) return value;
+  }
+
+  // Only inspect known subject wrappers. Do not use detailPath/slug as an ID:
+  // /detail and /subject/play require the provider's actual subjectId.
+  for (const key of ['subject', 'item', 'subjectInfo', 'subject_info', 'media', 'content']) {
+    const nested = item[key];
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      const id = getSubjectId(nested);
+      if (id) return id;
+    }
+  }
+  return null;
 }
 
 function getDetailPath(item) {
@@ -417,6 +436,7 @@ window.CineMind.utils = {
   formatDuration,
   formatRating,
   imageUrl,
+  proxyUrl,
   placeholderImage,
   debounce,
   escapeHtml,

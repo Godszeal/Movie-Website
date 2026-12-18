@@ -1,4 +1,4 @@
-# CineMind - Movie & TV Series Streaming Website
+# Hemora - Movie & TV Series Streaming Website
 
 A premium, Netflix-like movie and TV series discovery and streaming interface powered by the ZSTLab API.
 
@@ -6,7 +6,7 @@ A premium, Netflix-like movie and TV series discovery and streaming interface po
 [![Stars](https://img.shields.io/badge/stars-0-181717?logo=github)](https://github.com/Godszeal/Movie-Website/stargazers)
 [![Forks](https://img.shields.io/badge/forks-0-181717?logo=github)](https://github.com/Godszeal/Movie-Website/network/members)
 [![Issues](https://img.shields.io/badge/issues-0-181717?logo=github)](https://github.com/Godszeal/Movie-Website/issues)
-[![Vercel deployment](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)](https://movie-website-alpha-one.vercel.app/)
+[![Vercel deployment](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)](https://hemora.vercel.app/)
 
 ## Features
 
@@ -79,7 +79,7 @@ All website settings can be customized from a single `config.json` file. No need
 - **Site**: Name, description, URL, logo, favicon
 - **Branding**: Colors, border radius
 - **Theme**: Dark/light mode, animations, glassmorphism
-- **API**: Base URL, API key, search settings, pagination
+- **API**: Search settings and pagination; the API key is stored privately as a Vercel environment variable
 - **Navigation**: Menu items
 - **Features**: Toggle features on/off
 - **Player**: Autoplay, default volume, playback speed
@@ -92,12 +92,12 @@ All website settings can be customized from a single `config.json` file. No need
 ```json
 {
   "site": {
-    "name": "CineMind",
-    "description": "Discover and stream the latest movies and TV series.",
-    "url": "https://yourdomain.com"
+    "name": "Hemora",
+    "description": "Discover movies and TV series, explore what's trending, and keep your favourites in one place.",
+    "url": "https://hemora.com.ng"
   },
   "branding": {
-    "primaryColor": "#e50914",
+    "primaryColor": "#2563eb",
     "backgroundColor": "#141414",
     "surfaceColor": "#1f1f1f"
   },
@@ -106,6 +106,10 @@ All website settings can be customized from a single `config.json` file. No need
   }
 }
 ```
+
+## Private API key setup
+
+The browser calls the same-origin `/api/catalog` function. That server function reads `ZSTLAB_API_KEY` from the Vercel environment and sends it to ZSTLab in the `x-api-key` request header. Never put the key in `config.json`, HTML, or frontend JavaScript. Add `ZSTLAB_API_KEY` in Vercel Project Settings â†’ Environment Variables, enable it for the environments you deploy, then redeploy.
 
 ## API Endpoints Used
 
@@ -183,7 +187,7 @@ The following screenshots were captured from the live Vercel deployment at 390 Ã
 
 ## Numbered theme previews
 
-CineMind supports an extensible numbered visual system. The active style is controlled from `config.json` and is applied across every page:
+Hemora supports an extensible numbered visual system. The active style is controlled from `config.json` and is applied across every page:
 
 ```json
 {
@@ -216,7 +220,7 @@ The screenshots are visual previews of the configured style layer. They do not e
 ## Media and episode behavior
 
 Series seasons are rendered as horizontal, touch-scrollable episode rails so long episode lists do not force a narrow mobile layout or cause page-wide overflow. Each episode has independent **Watch**, **Download**, and **Subtitles** actions, and the details-page media panel refreshes when the selected episode changes.
-The media panel reads the subtitle tracks returned by `GET /api/media`, displays each track's language name and code, and routes downloads through the configured same-origin proxy. Stream and download URLs are normalized so provider-generated proxy links are unwrapped before they are sent through the CineMind host proxy. The server proxy forwards `Host`, `Referer`, `Origin`, range requests, redirects, and upstream content metadata, while rejecting unsupported hosts and direct non-browser-looking requests with `Forbidden`.
+The media panel reads the subtitle tracks returned by `GET /api/media`, displays each track's language name and code, and routes downloads through the configured same-origin proxy. Stream and download URLs are normalized so provider-generated proxy links are unwrapped before they are sent through the Hemora host proxy. The server proxy forwards `Host`, `Referer`, `Origin`, range requests, redirects, and upstream content metadata, while rejecting unsupported hosts and direct non-browser-looking requests with `Forbidden`.
 Quality selection is available for both movies and series. The Watch Now, Download Movie, episode Watch, and episode Download actions fetch the current media payload and open a modal listing each available quality. For series, the request uses the selected season and episode, and the generated filename includes the title, season, episode, quality, and subtitle language where applicable.
 ### Stream reliability and proxy notes
 The Vercel media endpoint runs on the Edge Runtime. It validates HTTPS targets, returns plain `Forbidden` for direct non-browser-looking requests, forwards `Host`, `Referer`, `Origin`, redirects, and byte ranges, and preserves `Content-Range`, `Content-Length`, and `Accept-Ranges` headers. When an upstream CDN rejects the Vercel egress address, the proxy retries through the configured provider path with a browser signature and a cache-busting key.

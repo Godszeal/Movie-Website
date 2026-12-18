@@ -1,19 +1,19 @@
 {
   "site": {
-    "name": "CineMind",
-    "shortName": "Cine",
-    "description": "Discover and stream the latest movies and TV series.",
-    "url": "https://yourdomain.com",
-    "logo": "/assets/logo.png",
-    "favicon": "/assets/favicon.svg",
-    "defaultTitle": "CineMind - Stream Movies & TV Series",
+    "name": "Hemora",
+    "shortName": "Hemora",
+    "description": "Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place.",
+    "url": "https://hemora.com.ng",
+    "logo": "/assets/hemora-logo.svg",
+    "favicon": "/assets/hemora-favicon.svg",
+    "defaultTitle": "Hemora — Discover Movies & TV Series",
     "language": "en",
     "timezone": "Africa/Lagos"
   },
   "branding": {
-    "primaryColor": "#e50914",
+    "primaryColor": "#2563eb",
     "secondaryColor": "#141414",
-    "accentColor": "#e50914",
+    "accentColor": "#3b82f6",
     "backgroundColor": "#141414",
     "surfaceColor": "#1f1f1f",
     "textColor": "#ffffff",
@@ -31,7 +31,6 @@
     "baseUrl": "https://zstlab.cyou/api",
     "proxyUrl": "/api/proxy",
     "providerProxyUrl": "https://api.zstlab.cyou/api/proxy",
-    "apiKey": "",
     "search": {
       "subjectType": "ALL",
       "page": 1,
@@ -99,16 +98,24 @@
     "links": []
   },
   "social": {
-    "telegram": "",
-    "whatsapp": "",
-    "youtube": "",
-    "twitter": "",
+    "telegram": "https://t.me/Hems_Digital",
+    "whatsapp": "https://wa.me/2348060663128",
+    "youtube": "https://www.youtube.com/@hems_digital",
+    "twitter": "https://x.com/Hems_Digital",
     "facebook": "",
-    "instagram": ""
+    "instagram": "https://www.instagram.com/hemsdigital/",
+    "tiktok": "https://www.tiktok.com/@hems_digital"
   },
   "seo": {
     "titleTemplate": "{title} | {siteName}",
-    "defaultDescription": "Discover and stream the latest movies and TV series.",
-    "keywords": ["movies", "tv series", "streaming", "watch online", "cinema"]
+    "defaultDescription": "Hemora helps you discover movies and TV series, explore what's trending, and keep your favourite titles together in one place.",
+    "keywords": [
+      "Hemora",
+      "movies",
+      "TV series",
+      "movie discovery",
+      "trending movies",
+      "watchlist"
+    ]
   }
 }

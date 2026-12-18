@@ -372,3 +372,253 @@ img, video, iframe { max-width: 100%; }
   .cs-episode-subtitle-panel { padding-inline: 0; }
   .cs-episode-subtitle-links .cs-subtitle-chip { flex: 1 1 130px; justify-content: center; }
 }
+
+
+/* Final Hemora details-page mobile layout overrides */
+@media (max-width: 768px) {
+  .cs-details-hero { min-height: 0; padding-top: 60px; }
+  .cs-details-gradient {
+    background: linear-gradient(0deg, #101318 0%, rgba(16,19,24,.9) 48%, rgba(16,19,24,.24) 100%);
+  }
+  .cs-details-content {
+    align-items: center;
+    flex-direction: column;
+    gap: 22px;
+    padding: 48px 18px 34px;
+  }
+  .cs-details-poster { width: min(190px, 48vw); max-width: none; }
+  .cs-details-info { width: 100%; text-align: center; }
+  .cs-details-title { font-size: clamp(28px, 8vw, 40px); }
+  .cs-details-meta, .cs-details-genres, .cs-details-actions { justify-content: center; }
+  .cs-details-desc { margin-left: auto; margin-right: auto; }
+  .cs-details-actions { display: flex; flex-wrap: wrap; }
+  .cs-details-actions .cs-btn { width: auto; flex: 1 1 145px; }
+}
+@media (max-width: 380px) {
+  .cs-details-content { padding-left: 12px; padding-right: 12px; }
+  .cs-details-actions .cs-btn { flex-basis: 100%; }
+}
+
+
+/* Netflix-inspired mobile details layout: no clipped cards or controls */
+@media (max-width: 640px) {
+  .cs-details-content,
+  .cs-container,
+  .cs-section { box-sizing: border-box; min-width: 0; }
+  .cs-cast-scroll {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px 14px;
+    margin: 0;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .cs-cast-scroll > div {
+    flex: 0 0 104px !important;
+    width: 104px !important;
+    scroll-snap-align: start;
+  }
+  .cs-cast-scroll img {
+    width: 88px !important;
+    height: 88px !important;
+  }
+  .cs-details-episodes { width: 100%; min-width: 0; }
+  .cs-episode-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .cs-episode-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px;
+    background: rgba(255,255,255,.035);
+  }
+  .cs-episode-btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+    text-align: left;
+  }
+  .cs-episode-info { flex: 1 1 auto; min-width: 0; }
+  .cs-episode-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .cs-episode-actions .cs-btn,
+  .cs-episode-download,
+  .cs-episode-subtitles {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+  .cs-media-details-panel {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .cs-media-availability { display: flex; flex-direction: column; align-items: stretch; }
+  .cs-media-download { width: 100%; min-height: 54px; justify-content: center; }
+  .cs-subtitle-list { width: 100%; flex: 1 1 auto; align-items: flex-start; }
+  .cs-subtitle-chip { max-width: 100%; }
+  #recommendations-container { min-width: 0; width: 100%; }
+}
+@media (max-width: 380px) {
+  .cs-episode-actions { grid-template-columns: 1fr; }
+  .cs-cast-scroll > div { flex-basis: 96px !important; width: 96px !important; }
+}
+
+
+/* Hemora mobile viewing pass — override legacy page spacing and clipped rows */
+@media (max-width: 640px) {
+  #main-content > .cs-page-section {
+    padding: 12px 0 28px !important;
+    min-height: 0 !important;
+  }
+  #main-content .cs-player-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  #main-content #watch-content {
+    width: 100%;
+    min-width: 0;
+  }
+  #main-content .cs-cast-scroll {
+    width: calc(100% + 4px);
+    padding: 4px 14px 14px 2px !important;
+    margin-right: -14px;
+    box-sizing: border-box;
+    scroll-padding-left: 2px;
+    scroll-snap-type: x mandatory;
+  }
+  #main-content .cs-cast-scroll > div {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    scroll-snap-align: start;
+  }
+  #main-content .cs-cast-scroll img {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  #main-content .cs-episode-items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    overflow: visible;
+    width: 100%;
+  }
+  #main-content .cs-episode-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #main-content .cs-media-details-panel {
+    margin-top: 20px;
+    border-radius: 14px;
+  }
+  #main-content #recommendations-container {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #main-content #recommendations-container .cs-carousel-track {
+    gap: 12px;
+    padding: 8px 12px 14px 0;
+    scroll-padding-left: 0;
+  }
+  #main-content #recommendations-container .cs-movie-card {
+    width: clamp(128px, 39vw, 156px);
+  }
+}
+@media (max-width: 380px) {
+  #main-content .cs-player-container { padding-inline: 9px; }
+  #main-content .cs-cast-scroll > div { flex-basis: 104px !important; width: 104px !important; }
+}
+
+
+/* Keep the main movie search visible and usable on mobile */
+@media (max-width: 768px) {
+  .cs-nav {
+    height: 112px !important;
+    min-height: 112px;
+    align-items: flex-start;
+    padding: 0 16px !important;
+    box-sizing: border-box;
+  }
+  .cs-nav-left {
+    height: 60px;
+    min-height: 60px;
+  }
+  .cs-nav-right {
+    height: 60px;
+    min-height: 60px;
+    gap: 8px;
+  }
+  .cs-search-box {
+    display: block !important;
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 66px;
+    width: auto;
+    z-index: 1002;
+  }
+  .cs-search-input,
+  .cs-search-input:focus {
+    display: block;
+    width: 100% !important;
+    height: 38px;
+    box-sizing: border-box;
+    padding: 8px 14px 8px 40px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(25,25,25,.98);
+    font-size: 14px;
+  }
+  .cs-search-suggestions {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .cs-nav-links.mobile-open {
+    top: 112px !important;
+  }
+  .cs-nav-icon-btn { margin-left: auto; }
+}
+@media (max-width: 380px) {
+  .cs-nav { padding-inline: 12px !important; }
+  .cs-search-box { left: 12px; right: 12px; }
+}
