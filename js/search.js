@@ -75,7 +75,17 @@ async function loadPopularSearches() {
   container.innerHTML = '<div class="cs-inline-loading" role="status" aria-label="Loading popular searches"><span class="cs-spinner"></span><span>Loading suggestions…</span></div>';
   try {
     const data = await api.getPopularSearches();
-    const searches = (data && data.data && data.data.everyoneSearch) || [];
+    let searches = (data && data.data && data.data.everyoneSearch) || [];
+    let heading = 'Popular Searches';
+    if (searches.length === 0) {
+      // The service sent an empty list: suggest what is trending instead.
+      try {
+        const trending = await api.getTrending(0, 12);
+        const list = (trending && trending.data && (trending.data.subjectList || trending.data.items)) || [];
+        searches = list.map(item => ({ title: item.title || item.name || '' })).filter(item => item.title).slice(0, 10);
+        heading = 'Trending Now';
+      } catch (e) { /* nothing to show */ }
+    }
     if (searches.length === 0) {
       container.innerHTML = '';
       return;
@@ -87,7 +97,7 @@ async function loadPopularSearches() {
 
     container.innerHTML = `
       <div class="cs-popular-searches">
-        <h3 style="font-size: 14px; font-weight: 600; color: var(--color-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;">Popular Searches</h3>
+        <h3 style="font-size: 14px; font-weight: 600; color: var(--color-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;">${escapeHtml(heading)}</h3>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">${chipsHtml}</div>
       </div>
     `;

@@ -26,7 +26,7 @@ function loadOfflineModules() {
   if (window.HemoraOffline || document.querySelector('script[src*="js/offline.js"]')) return;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   idle(() => {
-    ['js/offline-db.js?v=p10', 'js/offline.js?v=p10'].forEach(src => {
+    ['js/offline-db.js?v=p11', 'js/offline.js?v=p11'].forEach(src => {
       const script = document.createElement('script');
       script.src = src;
       script.async = false;
