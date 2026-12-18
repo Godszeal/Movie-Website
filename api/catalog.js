@@ -38,9 +38,9 @@ function headers(extra = {}) {
   };
 }
 
-async function h5Get(path, params = {}) {
+async function h5Get(path, params = {}, extraHeaders = {}) {
   const response = await fetch(`${H5}${path}?${queryString(params)}`, {
-    headers: headers(),
+    headers: headers(extraHeaders),
     signal: AbortSignal.timeout(18000)
   });
   const raw = await response.text();
@@ -165,11 +165,29 @@ export default async function handler(request) {
         if (!subjectId) return json({ error: 'subjectId is required' }, 400);
         const se = p.season || '0';
         const ep = p.episode || '0';
+        const detailPath = p.detailPath || '';
+
+        // The provider only hands out streams to requests that look like they
+        // came from the title's own page, with a visitor session token.
+        const token = await h5SearchToken().catch(() => null);
+        const mediaHeaders = {};
+        if (detailPath) {
+          mediaHeaders.Referer = `https://${WEB_HOST}/movies/${encodeURIComponent(detailPath)}?id=${encodeURIComponent(subjectId)}`;
+        }
+        if (token) {
+          mediaHeaders.Authorization = `Bearer ${token}`;
+          mediaHeaders.Cookie = `token=${token}`;
+        }
+        const mediaParams = { subjectId, se, ep };
+        if (detailPath) mediaParams.detailPath = detailPath;
+
         const [play, download, caption] = await Promise.all([
-          h5Get('/subject/play', { subjectId, se, ep }).catch(e => ({ data: { data: {}, error: e.message } })),
-          h5Get('/subject/download', { subjectId, se, ep }).catch(e => ({ data: { data: {}, error: e.message } })),
-          h5Get('/subject/caption', { subjectId, se, ep }).catch(e => ({ data: { data: {}, error: e.message } }))
+          h5Get('/subject/play', mediaParams, mediaHeaders).catch(e => ({ data: { data: {}, error: `play: ${e.message}` } })),
+          h5Get('/subject/download', mediaParams, mediaHeaders).catch(e => ({ data: { data: {}, error: `download: ${e.message}` } })),
+          h5Get('/subject/caption', mediaParams, mediaHeaders).catch(e => ({ data: { data: {}, error: `caption: ${e.message}` } }))
         ]);
+        const upstreamErrors = [play, download, caption].map(x => x.data?.error).filter(Boolean);
+        if (!token) upstreamErrors.push('no visitor token from /home');
         result = { status: true, data: {
           ...(play.data?.data || {}),
           ...(download.data?.data || {}),
@@ -178,7 +196,7 @@ export default async function handler(request) {
           hls: play.data?.data?.hls || [],
           dash: play.data?.data?.dash || [],
           downloads: download.data?.data?.downloads || [],
-          _upstreamErrors: [play, download, caption].map(x => x.data?.error).filter(Boolean)
+          _upstreamErrors: upstreamErrors
         }};
         break;
       }
